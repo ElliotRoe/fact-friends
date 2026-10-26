@@ -5,6 +5,13 @@ description: Run, drive, screenshot, and smoke-test the Fact Friends app in a he
 
 # Run Fact Friends
 
+> **Out of date.** Fact Friends no longer uses PocketBase or sign-ins (see
+> docs/adr/0003). Everything below, and `driver.mjs`, describe the old app and
+> will not work until they are rewritten. For now: `bun run dev`, then drive
+> http://localhost:8000 with Playwright directly. Teacher data is in the
+> browser's local storage under `fact-friends.account`.
+
+
 SvelteKit front end on port 8000, PocketBase behind it on 8090. Both are
 normally **already running** on this VM and serve the user's live site — check
 before you start anything.

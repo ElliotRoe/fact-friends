@@ -13,20 +13,20 @@
     <p class="intro">What we collect, what we don't, and why.</p>
 
     <section class="setup-section">
-      <h2>What teachers and students give us</h2>
-      <p>Fact Friends needs a small amount of information to work as a classroom tool. A teacher account stores the teacher's name and email address. When a teacher builds a roster, we store each student's name, the login name the student types to join, and their chosen profile icon and colour. As students work, we store their quiz answers, scores, and level so that teachers can see how the class is doing.</p>
-      <p>Students never give us an email address or a password &mdash; they join with a class code and their name. We do not ask any student for personal information beyond what their teacher has put on the roster.</p>
+      <h2>We store no student data</h2>
+      <p>Fact Friends has no accounts and no database of classes. A teacher's classes, rosters, quizzes, and students' answers and scores are kept only in that teacher's own web browser, on their own computer. We never receive them.</p>
+      <p>Students never give us an email address or a password. They join with a class code and their name, which their device sends straight to their teacher's computer.</p>
     </section>
 
     <section class="setup-section">
-      <h2>Where class work is stored</h2>
-      <p>Class rosters, quizzes, answers, and scores are stored in Fact Friends' private classroom database on the website's server. This lets a teacher see their class from another device and lets a student find their assigned practice after signing in. The database is not directly open to visitors.</p>
-      <p>Unsaved quiz drafts and a running quiz countdown are kept on the device where they were started.</p>
+      <h2>How class work travels</h2>
+      <p>During a live class, a student's device connects directly to the teacher's computer. A small matchmaking service introduces the two devices and stores nothing. Where a school network blocks a direct connection, the data passes through Cloudflare's relay, encrypted so the relay can't read it.</p>
+      <p>A practice link carries the quiz inside the link itself. The student's result is made into a PDF on their own device, and they hand it to their teacher however the teacher asks.</p>
     </section>
 
     <section class="setup-section">
       <h2>What we never do</h2>
-      <p>We do not sell, share, or otherwise transfer teacher or student data to third parties, and we never use it for advertising. A teacher only ever sees their own classes. Deleting a class or a student removes their quiz history along with it.</p>
+      <p>We do not sell, share, or otherwise transfer teacher or student data to third parties, and we never use it for advertising. We can't: we don't have it. Deleting a class or a student removes their work from the teacher's computer.</p>
     </section>
 
     <section class="setup-section">
@@ -36,7 +36,7 @@
 
     <section class="setup-section">
       <h2>On your device</h2>
-      <p>We set a sign-in cookie so teachers and students stay signed in, and we keep a couple of things in your browser's local storage: the countdown on a timed quiz, so it survives a refresh, and unsaved quiz drafts a teacher is still editing. That information stays on the device.</p>
+      <p>Fact Friends sets no cookies. On a teacher's computer, the browser's local storage holds everything they have made, until they delete it or clear the browser's data; a backup file in Settings is how they keep a copy. On a student's device, local storage holds their name if they ask to be remembered, the countdown on a timed quiz, and any finished quiz still waiting to reach their teacher.</p>
       <p>Questions or concerns? Email <a href="mailto:support@teacher.dev?subject=factfriends%20privacy">support@teacher.dev</a>.</p>
     </section>
   </article>

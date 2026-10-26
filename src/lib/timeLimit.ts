@@ -4,11 +4,6 @@
 // instead, so nothing reads either field directly — every reader comes through
 // `resolveTimeLimitSeconds`, which makes an old quiz and a new one behave the
 // same. Quizzes convert themselves the first time the editor saves them.
-//
-// A second copy of this file lives at `pb_hooks/time_limit.js`, because
-// PocketBase hooks cannot import from `$lib`. The duplication is deliberate and
-// the two copies must agree: `driver.mjs time-limits` runs both over the same
-// table of settings and fails if they ever differ.
 
 export type TimeLimitSettings = { timeLimitSeconds?: unknown; timeLimitMinutes?: unknown };
 

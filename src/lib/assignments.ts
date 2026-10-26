@@ -12,12 +12,3 @@ export function sendToStepSummary(moved: number, quizTitle: string) {
   const students = `${moved} ${moved === 1 ? "student" : "students"}`;
   return `Moved ${students} to ${quizTitle}. ${moved === 1 ? "They can" : "They can all"} start it right away.`;
 }
-
-// Giving a quiz out on its own. It is always ready to start straight away.
-export function oneOffSummary(assigned: number, skipped: number, quizTitle: string) {
-  const already = skipped ? ` ${skipped} already had it.` : "";
-  if (!assigned) return `Everyone you picked already has ${quizTitle}.`;
-  const students = `${assigned} ${assigned === 1 ? "student" : "students"}`;
-  const next = `${assigned === 1 ? "They can" : "They can all"} start it right away.`;
-  return `Gave ${quizTitle} to ${students}. ${next}${already}`;
-}
