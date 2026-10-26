@@ -4,18 +4,17 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "trap 'kill 0' EXIT; ./pocketbase serve & vite dev --host 0.0.0.0 --port 8000",
+    "dev": "vite dev --host 0.0.0.0 --port 8000",
     "build": "vite build",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
-    "start": "node build",
-    "production:prepare": "./deploy/prepare-release.sh",
-    "production:start": "./deploy/run-production.sh",
+    "preview": "vite preview --host 0.0.0.0 --port 8000",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "generate:icons": "node scripts/generate-lucide-icons.mjs"
   },
   "devDependencies": {
-    "@sveltejs/adapter-node": "^5.2.12",
+    "@sveltejs/adapter-static": "3.0.10",
     "@sveltejs/kit": "^2.37.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@types/node": "22.15.21",
     "lucide": "^1.28.0",
     "playwright": "^1.62.1",
     "svelte": "^5.39.3",
@@ -24,6 +23,7 @@
     "vite": "^7.1.7"
   },
   "dependencies": {
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "peerjs": "1.5.5"
   }
 }

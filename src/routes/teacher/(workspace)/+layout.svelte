@@ -3,6 +3,10 @@
   import { account, findClass } from "$lib/account";
   import Icon from "$lib/Icon.svelte";
   import { backupIsDue, downloadBackup } from "$lib/backup";
+  import ConnectionStatus from "$lib/connection/ConnectionStatus.svelte";
+  import Knocks from "$lib/live/Knocks.svelte";
+  import { live, resumeLive } from "$lib/live/host";
+  import { onMount } from "svelte";
 
   let { children } = $props();
 
@@ -33,6 +37,16 @@
   let menuOpen = $state(false);
   let showingHelp = $state(false);
 
+  // A class left live before a reload carries on.
+  onMount(resumeLive);
+
+  // Students' quizzes come to this tab while a class is live, so closing it asks first.
+  function askBeforeLeaving(event: BeforeUnloadEvent) {
+    if (!$live.classId) return;
+    event.preventDefault();
+    event.returnValue = "";
+  }
+
   function closeMenuOutside(node: HTMLElement) {
     const handleClick = (event: MouseEvent) => {
       if (menuOpen && !node.contains(event.target as Node)) menuOpen = false;
@@ -48,7 +62,7 @@
   }
 </script>
 
-<svelte:window onkeydown={closeWithEscape} />
+<svelte:window onkeydown={closeWithEscape} onbeforeunload={askBeforeLeaving} />
 
 <div class="class-workspace">
   <aside class="class-sidebar">
@@ -77,10 +91,13 @@
       <a class:active={path.startsWith("/teacher/paths")} href="/teacher/paths"><span><Icon name="route" size={17} /></span> Learning paths</a>
       <a class:active={path.startsWith("/teacher/quizzes")} href="/teacher/quizzes"><span><Icon name="clipboard-list" size={17} /></span> Quizzes</a>
     </nav>
+    <div class="sidebar-bottom">
+    <ConnectionStatus />
     <nav class="sidebar-foot" aria-label="Settings and help">
       <a class:active={path.startsWith("/teacher/settings")} href="/teacher/settings"><span><Icon name="settings" size={17} /></span> Settings</a>
       <button class="sidebar-help" type="button" aria-label="Help" aria-haspopup="dialog" onclick={() => (showingHelp = true)}><Icon name="circle-question-mark" size={22} /></button>
     </nav>
+    </div>
   </aside>
   <main class="workspace-content">
     {#if backupIsDue($account)}
@@ -93,6 +110,8 @@
     {@render children()}
   </main>
 </div>
+
+<Knocks />
 
 {#if showingHelp}
   <div class="help-dialog-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && (showingHelp = false)}>

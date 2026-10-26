@@ -9,7 +9,8 @@
   import { shadeClass } from "$lib/shades";
   import { assignmentSummary } from "$lib/assignments";
   import { account, findClass, placeOf, studentsIn } from "$lib/account";
-  import { addStudents as addToRoster, deleteClass, studentNamesProblem } from "$lib/roster";
+  import { addStudents as addToRoster, deleteClass, newClassCode, studentNamesProblem } from "$lib/roster";
+  import { goLive, live, stopLive } from "$lib/live/host";
   import { enroll, release, unenroll } from "$lib/progress";
 
   $: classRoom = findClass($account, $page.params.id);
@@ -93,6 +94,19 @@
     goto("/teacher");
   }
 
+  $: isLive = $live.classId === data.classRoom.id;
+  function toggleLive() {
+    if (isLive) return stopLive();
+    const other = $account.classes.find((held) => held.id === $live.classId);
+    if (other && !confirm(`${other.name} is live right now. Stop it and make ${data.classRoom.name} live instead?`)) return;
+    goLive(data.classRoom.id);
+  }
+
+  function changeCode() {
+    if (!confirm(`Give ${data.classRoom.name} a new class code? The old code and class link stop working, so share the new ones with your students.`)) return;
+    newClassCode(data.classRoom.id);
+  }
+
   async function copyClassLink() {
     await navigator.clipboard.writeText(`${window.location.origin}/?classCode=${data.classRoom.classCode}`);
     copied = true;
@@ -106,7 +120,7 @@
 <svelte:window on:keydown={closeWithEscape} />
 
 <section class="class-roster" aria-labelledby="class-title">
-  <header class="class-roster-header"><div><p class="eyebrow">CLASS ROSTER</p><h1 id="class-title">{data.classRoom.name}</h1><p>{data.students.length} {data.students.length === 1 ? "student" : "students"} · Class code <code>{data.classRoom.classCode}</code></p></div><div class="class-roster-actions"><button class="assign-open" type="button" on:click={() => { addStudentsError = ""; addingStudents = true; }}><Icon name="plus" size={16} /> Add students</button><button class="display-code" type="button" aria-label="Display class code full screen" on:click={() => showingClassCode = true}><Icon name="maximize" size={18} /></button><button class="copy-class-link copy-link-button" type="button" on:click={copyClassLink}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Class link copied" : "Copy class link"}</button></div></header>
+  <header class="class-roster-header"><div><p class="eyebrow">CLASS ROSTER</p><h1 id="class-title">{data.classRoom.name}</h1><p>{data.students.length} {data.students.length === 1 ? "student" : "students"} · Class code <code>{data.classRoom.classCode}</code> · <button type="button" class="text-link" on:click={changeCode}>New code</button></p></div><div class="class-roster-actions"><button class="primary-action go-live" class:on={isLive} type="button" aria-pressed={isLive} title={isLive ? "Students can join with the class code. Click to stop." : "Let students join this class from their devices"} on:click={toggleLive}><Icon name="radio" size={16} /> {isLive ? "Live · Stop" : "Go live"}</button><button class="assign-open" type="button" on:click={() => { addStudentsError = ""; addingStudents = true; }}><Icon name="plus" size={16} /> Add students</button><button class="display-code" type="button" aria-label="Display class code full screen" on:click={() => showingClassCode = true}><Icon name="maximize" size={18} /></button><button class="copy-class-link copy-link-button" type="button" on:click={copyClassLink}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Class link copied" : "Copy class link"}</button></div></header>
 
   {#if data.progressions.length && !data.enrollments.some((enrollment) => data.students.some((student) => student.id === enrollment.studentId))}
     <aside class="class-next-step"><span class="class-next-step-icon"><Icon name="route" size={19} /></span><div><strong>Your learning paths are ready.</strong><p>{data.students.length ? "Select a student below and choose Assign to give them a path. Then release their first quiz when you're ready." : "Share the class code with learners. Once they join, assign them a learning path and release their first quiz."}</p></div></aside>

@@ -4,11 +4,6 @@ build/
 dist/
 .vite/
 
-# PocketBase is downloaded for each machine. Its records and backups are private.
-pocketbase
-pb_data/
-pb_backups/
-
 # Machine-specific settings and logs never belong in the public repository.
 .env
 .env.*
