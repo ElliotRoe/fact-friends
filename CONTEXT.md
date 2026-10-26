@@ -7,8 +7,10 @@ students, and controls when each student may sit their next attempt.
 
 **Learning path**:
 An ordered sequence of quizzes a student works through, one at a time, repeating
-a quiz until they meet its passing score. A path belongs to one class, and
-carries that class's passing score and pacing.
+a quiz until they meet its passing score. A path belongs to the teacher, not to
+a class: students from several classes can be on the same path, and it carries
+its own passing score and pacing wherever it is used. A class's paths are simply
+the ones its students are on.
 _Avoid_: Progression, practice path, progression path, ladder
 
 **Quiz**:
@@ -52,3 +54,24 @@ _Avoid_: Transfer, combine
 
 **Accommodation**:
 A per-student adjustment, such as extra time, that applies to every quiz.
+
+**Live class**:
+A class whose page is open on the teacher's computer with live switched on.
+Only then can students reach their learning path: they sit the quiz for their
+step, and the attempt comes back to the teacher's computer, is recorded, and
+moves them along. One class is live at a time. Learning paths are only ever
+taken in a live class.
+_Avoid_: Live mode, session, online mode
+
+**Practice link**:
+A link that carries one quiz inside it, for extra practice. A student takes the
+quiz and ends with a result PDF; nothing reaches the teacher's computer and
+nothing is tracked.
+_Avoid_: Offline mode, homework mode, one-off assignment
+
+**Result PDF**:
+The file a student downloads at the end of a practice link: their name, the quiz, and
+each answer marked right or wrong. The student hands it to their teacher however
+the teacher likes (a Canvas upload, a Google Form, email). It is for a person to
+read; nothing reads it back in, and it never moves anyone along a learning path.
+_Avoid_: Report, receipt, submission

@@ -1,3 +1,7 @@
+---
+Status: partly superseded by ADR 0005 (learning paths now belong to the teacher too)
+---
+
 # Quizzes belong to the teacher, learning paths belong to a class
 
 A teacher with four classes had four separate copies of every quiz, because

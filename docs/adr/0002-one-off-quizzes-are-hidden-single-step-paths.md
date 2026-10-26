@@ -1,3 +1,7 @@
+---
+Status: superseded by ADR 0004
+---
+
 # A one-off quiz assignment is a hidden single-step learning path
 
 Teachers need to assign a single quiz without building a path for it. Every
