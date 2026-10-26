@@ -2,8 +2,8 @@
 
 :root {
   --content-width: 930px;
-  /* House colour, used by anything that has neither an operation nor a
-     teacher-chosen shade so a progression is never left uncoloured. */
+  /* House color, used by anything that has neither an operation nor a
+     teacher-chosen shade so a progression is never left uncolored. */
   --operation: #7456e8;
   --operation-soft: #eee9ff;
   font-family: "Nunito Sans", sans-serif;
@@ -14,7 +14,7 @@
 .op-division { --operation: #2a83b8; --operation-soft: #e5f4fb; }
 .op-addition { --operation: #d77a25; --operation-soft: #fff0df; }
 .op-subtraction { --operation: #cc5470; --operation-soft: #fff0f3; }
-/* Teacher-chosen shades — the same four colours, picked by hand instead of
+/* Teacher-chosen shades — the same four colors, picked by hand instead of
    inherited from the operation. See src/lib/shades.ts. */
 .shade-purple { --operation: #7456e8; --operation-soft: #eee9ff; }
 .shade-blue { --operation: #2a83b8; --operation-soft: #e5f4fb; }
@@ -1117,7 +1117,7 @@ button span {
 .icon-picker-option.on { border-color: var(--operation, #6748d1); background: var(--operation-soft, #eee9ff); color: var(--operation, #6748d1); }
 .icon-picker-note { margin: 14px 4px; color: #8a8399; font-size: .8rem; }
 
-/* ---- Shade picker: the four house colours, plus "match the operation" ---- */
+/* ---- Shade picker: the four house colors, plus "match the operation" ---- */
 .shade-picker { display: inline-flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid #e0dbe8; border-radius: 999px; background: #fff; }
 .shade-swatch { display: grid; width: 26px; height: 26px; margin: 0; padding: 0; place-items: center; border: 2px solid transparent; border-radius: 50%; background: var(--swatch, #cfc7d8); box-shadow: none; color: #fff; }
 .shade-swatch:hover { transform: none; border-color: var(--swatch-soft, #e6dfed); }
@@ -1329,7 +1329,7 @@ a.history-row:hover .history-name strong { color: #5439bb; }
 .results-note { margin: 0 0 8px; color: #77728c; line-height: 1.55; }
 .results-home { display: inline-flex; align-items: center; gap: 9px; margin-top: 20px; color: #6748d1; font-weight: 900; text-decoration: none; }
 .results-home:hover { text-decoration: underline; }
-/* The questions a student missed, listed to take away and practise. */
+/* The questions a student missed, listed to take away and practice. */
 .study-list { margin: 4px 0 16px; padding: 16px 18px; border: 1px solid #f0e2d6; border-radius: 14px; background: #fff8f1; text-align: left; }
 .study-list h2 { margin: 0 0 10px; color: #8a5a2b; font-size: .78rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .study-list p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0; padding: 7px 0; border-top: 1px solid #f3e6da; }
@@ -1568,7 +1568,7 @@ a.history-row:hover .history-name strong { color: #5439bb; }
 .site-footer a:hover { color: #6748d1; text-decoration: underline; }
 .site-footer-brand { display: flex; align-items: center; gap: 8px; }
 .site-footer-brand img { flex: 0 0 auto; }
-/* The centred single-card pages fill the viewport, so the footer sits at the
+/* The centered single-card pages fill the viewport, so the footer sits at the
    bottom of main rather than after it; the padding keeps it clear of the card. */
 main.with-footer { padding-bottom: 88px; }
 main.with-footer .site-footer { position: absolute; right: 0; bottom: 26px; left: 0; }

@@ -12,7 +12,7 @@ const loginHours = 12;
 /**
  * Our own names for Cloudflare's relay (DNS-only CNAMEs to turn.cloudflare.com),
  * for school filters that block the name turn.cloudflare.com. Cloudflare only
- * honours these for plain TURN over UDP and TCP; TLS (turns:) must keep its own
+ * honors these for plain TURN over UDP and TCP; TLS (turns:) must keep its own
  * name. teacher.dev is shared with Happy Hallways and Class Gauntlet.
  */
 const ourRelayNames = ['turn.teacher.dev'];

@@ -146,7 +146,7 @@
             </div>
           </div>
           <span class="library-edit-hint"><Icon name="pencil" size={14} /> Edit</span>
-          <button type="button" class="ghost-btn" title="A link students can practise this quiz from" on:click={(event) => sharePractice(event, quiz)}><Icon name="link" size={14} /> Practice link</button>
+          <button type="button" class="ghost-btn" title="A link students can practice this quiz from" on:click={(event) => sharePractice(event, quiz)}><Icon name="link" size={14} /> Practice link</button>
           <button type="button" class="ghost-btn" title="Export as PDF" on:click={(event) => exportQuiz(event, quiz)}><Icon name="upload" size={14} /> Export</button>
           <button
             type="button"

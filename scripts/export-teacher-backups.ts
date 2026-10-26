@@ -43,7 +43,7 @@ const isoDate = (value: unknown) => {
 };
 const shades = ["purple", "blue", "orange", "pink"] as const;
 const shadeOf = (value: unknown): Quiz["shade"] => (shades.includes(value as (typeof shades)[number]) ? (value as Quiz["shade"]) : "");
-// Paths made before colours could be picked took their colour from their operation.
+// Paths made before colors could be picked took their color from their operation.
 const operationShade: Record<string, Quiz["shade"]> = { multiplication: "purple", division: "blue", addition: "orange", subtraction: "pink" };
 
 const teachers = rows("teachers");

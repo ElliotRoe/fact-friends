@@ -41,7 +41,7 @@
     <article><span>3</span><h3>See their progress</h3><p>Follow quiz scores and decide when to release the next attempt.</p></article>
   </div></div></section>
 
-  <section class="landing-student" aria-labelledby="join-title"><div class="landing-student-copy"><p class="eyebrow">FOR STUDENTS</p><h2 id="join-title">Join your class and start practising.</h2><p>Your teacher will give you a class code. Enter it above to see the practice waiting for you.</p><a href="#join-class">Enter your class code <Icon name="arrow-right" size={16} /></a></div></section>
+  <section class="landing-student" aria-labelledby="join-title"><div class="landing-student-copy"><p class="eyebrow">FOR STUDENTS</p><h2 id="join-title">Join your class and start practicing.</h2><p>Your teacher will give you a class code. Enter it above to see the practice waiting for you.</p><a href="#join-class">Enter your class code <Icon name="arrow-right" size={16} /></a></div></section>
 
   <section class="landing-privacy" aria-labelledby="privacy-title"><div><p class="eyebrow">WHERE YOUR WORK LIVES</p><h2 id="privacy-title">Class work stays with your class.</h2><p>Fact Friends stores no student data. Class lists, answers and scores live only on the teacher's own computer, and students' devices talk straight to it during class. Practice links carry the quiz inside the link, and results go to the teacher however they ask.</p><a href="/privacy">Read our privacy details <Icon name="arrow-right" size={15} /></a></div></section>
   <SiteFooter />

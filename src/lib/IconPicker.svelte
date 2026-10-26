@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The icon and colour a quiz or progression wears. The trigger sits beside the
+  // The icon and color a quiz or progression wears. The trigger sits beside the
   // title in the editor, and everything — shade first, then the icon grid — is
   // chosen inside the one popup.
   import Icon from "$lib/Icon.svelte";
@@ -12,7 +12,7 @@
   export let name: string | null = null;
   export let shade: ShadeId | null = null;
   export let fallback: IconName = "circle-dot"; // Drawn while nothing is chosen.
-  export let title = "Icon and colour";
+  export let title = "Icon and color";
   export let defaultShadeLabel = "Match the operation";
   export let compact = false; // Card-sized trigger rather than the editor's title-sized one.
   export let onChange: (next: { name: string | null; shade: ShadeId | null }) => void = () => {};

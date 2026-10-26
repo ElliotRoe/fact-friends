@@ -53,7 +53,7 @@
   let sheetGrid: HTMLElement | undefined;
   $: if (title.trim()) titleInvalid = false;
 
-  // A quiz has no operation of its own, so its colour is purely the shade the
+  // A quiz has no operation of its own, so its color is purely the shade the
   // teacher picked, falling back to the house purple.
   $: sheetClass = shadeClass(shade);
   // Division that does not come out even, or subtraction that goes below zero.
@@ -67,7 +67,7 @@
   beforeNavigate((navigation) => {
     if (!dirty) return;
     // Closing the tab can only be warned about by the browser's own dialog,
-    // which cancelling a "leave" navigation asks for.
+    // which canceling a "leave" navigation asks for.
     if (navigation.type === "leave") { navigation.cancel(); return; }
     if (!confirm("You have unsaved changes to this quiz. Leave without saving?")) navigation.cancel();
   });
@@ -325,7 +325,7 @@
     event.dataTransfer?.setData("text/plain", problems[index].id); // Firefox needs some payload to start a drag.
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
   }
-  // Reorder as the pointer passes over a neighbour, so the sheet previews the drop.
+  // Reorder as the pointer passes over a neighbor, so the sheet previews the drop.
   function dragOver(index: number, event: DragEvent) {
     event.preventDefault();
     if (dragIndex === null || dragIndex === index) return;
@@ -440,7 +440,7 @@
     <a class="editor-back" href="/teacher/quizzes"><Icon name="arrow-left" size={14} /> Quizzes</a>
 
     <div class="bar-title-row">
-      <IconPicker {shade} name={icon} fallback="clipboard-list" compact title="Quiz icon and colour" onChange={(next) => { icon = next.name; shade = next.shade; }} />
+      <IconPicker {shade} name={icon} fallback="clipboard-list" compact title="Quiz icon and color" onChange={(next) => { icon = next.name; shade = next.shade; }} />
       <input class="bar-title" class:invalid={titleInvalid} bind:this={titleInput} bind:value={title} placeholder="Untitled quiz" aria-label="Quiz name" aria-invalid={titleInvalid} spellcheck="false" />
       {#if editing}
         <span class="bar-reach" class:shared={(reach?.classes.length ?? 0) > 1} title={reach?.classes.length ? `Used by: ${reach.classes.join(", ")}` : "No class is using this quiz yet"}>

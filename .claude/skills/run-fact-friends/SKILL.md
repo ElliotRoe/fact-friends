@@ -207,7 +207,7 @@ localhost URL or a port number.
   request, no error, the button just stays as it was. `watch()` in the driver
   installs this on every page. To read a confirm's actual message, or to
   dismiss one instead of accepting it (`remove-vs-delete` does both, to prove
-  cancelling a delete changes nothing), pass a custom `onDialog` into
+  canceling a delete changes nothing), pass a custom `onDialog` into
   `signUpTeacher`/`watch` instead of relying on the default. A Playwright
   locator re-queries the current page each time you act on it, so if a check
   in between (reading another class's path, say) navigated the page away and

@@ -29,7 +29,7 @@
     event.dataTransfer?.setData("text/plain", steps[index].id); // Firefox needs some payload to start a drag.
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
   }
-  // Reorder as the pointer passes over a neighbour, so the list previews the drop.
+  // Reorder as the pointer passes over a neighbor, so the list previews the drop.
   function dragOver(index: number, event: DragEvent) {
     event.preventDefault();
     if (dragIndex === null || dragIndex === index) return;

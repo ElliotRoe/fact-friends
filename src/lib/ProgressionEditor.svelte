@@ -48,7 +48,7 @@
   beforeNavigate((navigation) => {
     if (!dirty) return;
     // Closing the tab can only be warned about by the browser's own dialog,
-    // which cancelling a "leave" navigation asks for.
+    // which canceling a "leave" navigation asks for.
     if (navigation.type === "leave") { navigation.cancel(); return; }
     if (!confirm("You have unsaved changes to this learning path. Leave without saving?")) navigation.cancel();
   });
@@ -102,7 +102,7 @@
       <div class="doc-sheet">
         <p class="doc-eyebrow">Learning path</p>
         <div class={`doc-title-row ${shadeClass(shade)}`}>
-          <IconPicker {shade} name={icon} fallback="route" title="Path icon and colour" defaultShadeLabel="House purple" onChange={(next) => { icon = next.name; shade = next.shade; }} />
+          <IconPicker {shade} name={icon} fallback="route" title="Path icon and color" defaultShadeLabel="House purple" onChange={(next) => { icon = next.name; shade = next.shade; }} />
           <input class="doc-title" bind:value={name} placeholder="Untitled path" aria-label="Learning path name" spellcheck="false" />
         </div>
         <input class="doc-inline-input doc-subtitle" bind:value={description} placeholder="Add an optional description…" maxlength="200" />

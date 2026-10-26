@@ -1,4 +1,4 @@
-// The four colours the app ships with. They are the same values the operation
+// The four colors the app ships with. They are the same values the operation
 // palettes use, so a chosen shade slots straight into the existing
 // --operation / --operation-soft custom properties everything already reads.
 export const shades = [
@@ -14,7 +14,7 @@ export function isShade(value: unknown): value is ShadeId {
   return shades.some((shade) => shade.id === value);
 }
 
-// The class that recolours a card, pill or preview. Falls back to the
+// The class that recolors a card, pill or preview. Falls back to the
 // operation's own palette when no shade has been chosen.
 export function shadeClass(shade: unknown, operation?: string) {
   if (isShade(shade)) return `shade-${shade}`;

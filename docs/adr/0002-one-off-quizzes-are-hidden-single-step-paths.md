@@ -18,7 +18,7 @@ assigning.
 The schema has carried an unused `quiz_assignments` collection (quiz × student ×
 status) since the first migration, with zero references anywhere in the app.
 Reviving it would model the concept honestly but needs parallel handling in all
-three student endpoints plus `student-home`, for behaviour a one-step path
+three student endpoints plus `student-home`, for behavior a one-step path
 already provides.
 
 ## Consequences

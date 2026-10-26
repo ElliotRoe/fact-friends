@@ -48,7 +48,7 @@
   <section class="class-setup welcome-setup" aria-labelledby="setup-title">
     {#if stage === "welcome"}
       <p class="eyebrow">WELCOME</p>
-      <h1 id="setup-title">Let's get your class practising</h1>
+      <h1 id="setup-title">Let's get your class practicing</h1>
       <p class="intro">There's no account to make. Fact Friends keeps your classes, quizzes and students' progress <b>on this computer only</b>, so no student data is stored anywhere else.</p>
 
       <section class="setup-section">

@@ -9,7 +9,7 @@ import type { LearningPath, Quiz } from "$lib/types";
 const files = { multiplication, division, addition, subtraction };
 type StarterPath = keyof typeof files;
 
-// Each ready-made path keeps the colour its operation has always had.
+// Each ready-made path keeps the color its operation has always had.
 const shadeOf: Record<StarterPath, ShadeId> = { multiplication: "purple", division: "blue", addition: "orange", subtraction: "pink" };
 
 function id(): string {

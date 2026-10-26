@@ -42,7 +42,7 @@
 <section class="workspace-page"><header class="workspace-heading"><div><p class="eyebrow">LEARNING PATHS</p><h1>Learning paths</h1><p>Sequences of quizzes your students work through, from any of your classes. Students retry each step until they reach its passing score.</p></div><div class="workspace-heading-actions"><ImportButton bind:open={importOpen} /><a class="primary-action" href={`${base}/new`}><Icon name="plus" size={15} /> New learning path</a></div></header>
   {#if message}<p class="message success">{message}</p>{/if}
   <section class="progression-list">{#if data.progressions.length}{#each data.progressions as progression (progression.id)}{@const titles = stepTitles(progression)}<article class={`progression-card ${shadeClass(progression.shade)}`}>
-      <IconPicker compact name={progression.icon || null} shade={progression.shade || null} fallback="route" title={`Icon and colour for ${progression.name}`} defaultShadeLabel="House purple" onChange={(next) => setAppearance(progression, next)} />
+      <IconPicker compact name={progression.icon || null} shade={progression.shade || null} fallback="route" title={`Icon and color for ${progression.name}`} defaultShadeLabel="House purple" onChange={(next) => setAppearance(progression, next)} />
       <a class="progression-card-link" href={`${base}/${progression.id}`}>
         <div class="progression-card-body">
           <h2>{progression.name}</h2>

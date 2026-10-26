@@ -3,8 +3,8 @@
   import { shades, type ShadeId } from "$lib/shades";
 
   export let shade: ShadeId | null = null;
-  export let label = "Colour";
-  // The colour a card falls back to when no shade is chosen (the operation's own).
+  export let label = "Color";
+  // The color a card falls back to when no shade is chosen (the operation's own).
   export let defaultLabel = "Match the operation";
   export let onPick: (shade: ShadeId | null) => void = () => {};
 </script>
