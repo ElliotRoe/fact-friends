@@ -3,6 +3,7 @@ import { answerFor, type Operation, type Problem } from "$lib/quizProblems";
 import { attachRecord } from "$lib/pdfcx";
 import { progressionEnvelope, quizEnvelope, type ProgressionRecord, type QuizRecord } from "$lib/exportRecord";
 import { formatTimeLimit } from "$lib/timeLimit";
+import type { Response } from "$lib/types";
 
 // A4, and a margin close to the 1.5cm the on-screen print stylesheet uses, so
 // this and the browser's own Print produce the same document.
@@ -201,5 +202,58 @@ export async function renderProgressionPdf(progression: ProgressionRecord): Prom
   drawAnswerKey(pdf, fonts, progression.quizzes.map((quiz, index) => ({ title: `${index + 1}. ${quiz.title}`, problems: quiz.problems })));
 
   await attachRecord(pdf, progressionEnvelope(progression));
+  return pdf.save();
+}
+
+export type PracticeResult = {
+  studentName: string;
+  quizTitle: string;
+  completedAt: string;
+  correct: number;
+  total: number;
+  // How long the student took, when the quiz was timed.
+  secondsTaken: number | null;
+  timedOut: boolean;
+  responses: Response[];
+};
+
+const RIGHT = rgb(0.13, 0.5, 0.27);
+const WRONG = rgb(0.72, 0.16, 0.2);
+
+// The Result PDF a student hands in after a practice link: who they are, the
+// score, and every question with their answer marked. It is for a person to
+// read, so nothing is attached for the app to read back in. See docs/adr/0004.
+export async function renderResultPdf(result: PracticeResult): Promise<Uint8Array> {
+  const { pdf, fonts } = await startDocument();
+  pdf.setTitle(`${result.quizTitle} · ${result.studentName}`);
+  pdf.setSubject("Fact Friends practice result");
+
+  const when = new Date(result.completedAt).toLocaleString(undefined, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const percentage = result.total ? Math.round((result.correct / result.total) * 100) : 0;
+  const time = result.secondsTaken === null ? "" : `Time taken ${Math.floor(result.secondsTaken / 60)}:${String(result.secondsTaken % 60).padStart(2, "0")}${result.timedOut ? " (ran out of time)" : ""}`;
+
+  let page = newPage(pdf);
+  let y = drawHeading(page, fonts, result.studentName, "Practice result", `${result.quizTitle}  ·  ${when}`);
+  page.drawText(`${result.correct} / ${result.total} correct  (${percentage}%)`, { x: MARGIN, y, size: 16, font: fonts.bold, color: INK });
+  if (time) page.drawText(time, { x: MARGIN, y: y - 18, size: 10, font: fonts.body, color: MUTED });
+  y -= 50;
+
+  const columns = 3;
+  const cellWidth = WIDTH / columns;
+  const rowHeight = 34;
+  result.responses.forEach((response, index) => {
+    const column = index % columns;
+    if (column === 0 && index > 0) y -= rowHeight;
+    if (y < MARGIN + rowHeight) {
+      page = newPage(pdf);
+      y = drawHeading(page, fonts, result.studentName, "continued", "");
+    }
+    const x = MARGIN + column * cellWidth;
+    const question = `${index + 1}. ${response.top} ${PDF_SYMBOL[response.op]} ${response.bottom} = ${response.answer || "__"}`;
+    page.drawText(question, { x, y, size: 11, font: fonts.mono, color: INK });
+    const verdict = response.correct ? "Correct" : `Not quite: ${answerFor(response)}`;
+    page.drawText(verdict, { x: x + 14, y: y - 13, size: 8.5, font: fonts.bold, color: response.correct ? RIGHT : WRONG });
+  });
+
   return pdf.save();
 }

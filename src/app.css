@@ -1660,3 +1660,8 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .backup-reminder { display: flex; align-items: center; gap: 12px; margin: 0 0 24px; padding: 12px 14px; border: 1px solid #f0d9b5; border-radius: 12px; background: #fff7ea; color: #6d4b16; font-size: .86rem; }
 .backup-reminder p { flex: 1; margin: 0; }
 .backup-reminder button { padding: 8px 12px; }
+.practice-download { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 18px; }
+.practice-again { margin: 16px auto 0; border: 0; background: none; box-shadow: none; cursor: pointer; font: inherit; }
+.practice-link-field { width: 100%; font-family: "DM Mono", monospace; font-size: .78rem; }
+.practice-link-dialog .assign-settings { margin: 14px 0 16px; }
+.practice-link-dialog footer .ghost-btn { padding: 10px 13px; text-decoration: none; }

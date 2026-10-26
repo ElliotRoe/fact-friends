@@ -8,6 +8,7 @@
   import { account } from "$lib/account";
   import { classesOnPaths, deleteQuiz as removeQuiz } from "$lib/library";
   import { downloadQuizPdf } from "$lib/downloads";
+  import PracticeLinkDialog from "$lib/PracticeLinkDialog.svelte";
   import type { Quiz as QuizRecord } from "$lib/types";
 
   type Membership = { id: string; name: string; icon: string; shade: string; classNames: string[] };
@@ -45,6 +46,13 @@
 
   // Downloading through a button rather than a link, because these cards are
   // already links and a nested one would not be valid.
+  let sharing: Quiz | null = null;
+  function sharePractice(event: MouseEvent, quiz: Quiz) {
+    event.preventDefault();
+    event.stopPropagation();
+    sharing = quiz;
+  }
+
   function exportQuiz(event: MouseEvent, quiz: Quiz) {
     event.preventDefault();
     event.stopPropagation();
@@ -138,6 +146,7 @@
             </div>
           </div>
           <span class="library-edit-hint"><Icon name="pencil" size={14} /> Edit</span>
+          <button type="button" class="ghost-btn" title="A link students can practise this quiz from" on:click={(event) => sharePractice(event, quiz)}><Icon name="link" size={14} /> Practice link</button>
           <button type="button" class="ghost-btn" title="Export as PDF" on:click={(event) => exportQuiz(event, quiz)}><Icon name="upload" size={14} /> Export</button>
           <button
             type="button"
@@ -156,3 +165,5 @@
 </section>
 
 </ImportDropTarget>
+
+{#if sharing}<PracticeLinkDialog quiz={sharing} onClose={() => (sharing = null)} />{/if}
