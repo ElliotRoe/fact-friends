@@ -4,8 +4,8 @@ Fact Friends helps teachers organize math-fact learning paths and quizzes, then
 lets students practice them. It stores no student data: a teacher's classes,
 quizzes and students' progress live only in that teacher's browser.
 
-- **Live classes** run learning paths. The teacher's open tab answers at the
-  class code, and students' devices connect straight to it over PeerJS.
+- **Sessions** run learning paths. The teacher's open tab answers at their
+  session code, and students' devices connect straight to it over PeerJS.
 - **Practice links** carry one quiz inside the link. Students download a
   result PDF to hand in however the teacher asks.
 

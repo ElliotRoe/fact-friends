@@ -15,12 +15,12 @@
     <section class="setup-section">
       <h2>We store no student data</h2>
       <p>Fact Friends has no accounts and no database of classes. A teacher's classes, rosters, quizzes, and students' answers and scores are kept only in that teacher's own web browser, on their own computer. We never receive them.</p>
-      <p>Students never give us an email address or a password. They join with a class code and their name, which their device sends straight to their teacher's computer.</p>
+      <p>Students never give us an email address or a password. They join with their teacher's code and their name, which their device sends straight to their teacher's computer.</p>
     </section>
 
     <section class="setup-section">
       <h2>How class work travels</h2>
-      <p>During a live class, a student's device connects directly to the teacher's computer. A small matchmaking service introduces the two devices and stores nothing. Where a school network blocks a direct connection, the data passes through Cloudflare's relay, encrypted so the relay can't read it.</p>
+      <p>During a session, a student's device connects directly to the teacher's computer. A small matchmaking service introduces the two devices and stores nothing. Where a school network blocks a direct connection, the data passes through Cloudflare's relay, encrypted so the relay can't read it.</p>
       <p>A practice link carries the quiz inside the link itself. The student's result is made into a PDF on their own device, and they hand it to their teacher however the teacher asks.</p>
     </section>
 

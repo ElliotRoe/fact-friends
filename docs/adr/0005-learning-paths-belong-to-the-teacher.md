@@ -1,5 +1,5 @@
 ---
-Status: accepted (partly supersedes ADR 0001)
+Status: accepted (partly supersedes ADR 0001; the class dropdown is replaced by ADR 0006)
 ---
 
 # Learning paths belong to the teacher, not to a class

@@ -3,7 +3,7 @@
   import { onDestroy, onMount } from "svelte";
   import { symbolFor, type Problem } from "$lib/quizProblems";
 
-  // The sheet a student sits, for a practice link and a live class alike. It
+  // The sheet a student sits, for a practice link and a session alike. It
   // only collects answers; whoever shows it decides what handing in means.
   export let title: string;
   export let eyebrow: string;

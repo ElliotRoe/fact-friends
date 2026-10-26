@@ -1,3 +1,7 @@
+---
+Status: accepted (the live class part is superseded by ADR 0006)
+---
+
 # Student data lives only on the teacher's computer; live classes connect straight to it
 
 We want to store no student data at all. Fact Friends drops PocketBase, its
@@ -46,4 +50,5 @@ and is sent the next time anyone opens that class's link there.
   reminds teachers to back up. Teachers moving off the old hosted version get a
   backup file made by a one-time export script.
 - A class code is now an address that only one teacher can hold at a time, so
-  new codes are 6 digits and a taken code is replaced.
+  new codes are 6 digits and a taken code is replaced. (ADR 0006 replaced class
+  codes with one session code per account.)

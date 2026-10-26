@@ -3,7 +3,7 @@
 
   type Missed = { top: number; bottom: number; symbol: string; answer: string; correctAnswer: number };
 
-  // The screen after handing in, for a practice link and a live class alike.
+  // The screen after handing in, for a practice link and a session alike.
   export let passed: boolean;
   export let passMessage: string;
   export let timedOut = false;

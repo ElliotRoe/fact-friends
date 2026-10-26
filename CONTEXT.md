@@ -33,13 +33,23 @@ A teacher granting one student one attempt at the quiz they are currently on. A
 self-paced path releases the next attempt automatically instead.
 _Avoid_: Unlock, publish, open
 
+**Class**:
+A roster: a name and the students on it. A class has no code and no joining
+rules of its own; students join a session, not a class.
+_Avoid_: Section, period, group
+
 **Student**:
-One child in one class. A student belongs to exactly one class.
+One child, on one class list or among the New students.
 _Avoid_: Account, user
 
+**New students**:
+Students who joined a session with a name that wasn't on any class list, and
+haven't been moved into a class yet. Their progress counts like anyone else's.
+_Avoid_: Unsorted, guests, pending students
+
 **Duplicate student**:
-A second student in the same class who is the same child, usually created by
-typing their name differently when joining an open class.
+A second student who is the same child, usually created by typing their name
+differently when joining a session.
 
 **Remove student**:
 Permanently delete a student from their class, along with any work not merged
@@ -55,13 +65,24 @@ _Avoid_: Transfer, combine
 **Accommodation**:
 A per-student adjustment, such as extra time, that applies to every quiz.
 
-**Live class**:
-A class whose page is open on the teacher's computer with live switched on.
-Only then can students reach their learning path: they sit the quiz for their
-step, and the attempt comes back to the teacher's computer, is recorded, and
-moves them along. One class is live at a time. Learning paths are only ever
-taken in a live class.
-_Avoid_: Live mode, session, online mode
+**Session**:
+The teacher's computer, open on Fact Friends, letting students join. Only then
+can students reach their learning paths: they sit the quiz for their step, and
+the attempt comes back to the teacher's computer, is recorded, and moves them
+along. Students from any class can join the same session. Learning paths are
+only ever taken in a session.
+_Avoid_: Live class, live mode, online mode
+
+**Session code**:
+The six digits students type to join a session. Each teacher has one, and it
+stays the same from day to day until they ask for a new one.
+_Avoid_: Class code, join code, PIN
+
+**Joining rule**:
+What a session does with a name that isn't on any class list: turn it away
+(class lists only), ask the teacher first, or let anyone in. A setting of the
+session, not of a class.
+_Avoid_: Sign-up mode, open class, closed class
 
 **Practice link**:
 A link that carries one quiz inside it, for extra practice. A student takes the

@@ -116,7 +116,7 @@
   <header class="class-roster-header"><div><p class="eyebrow">{isNewStudents ? "NOT IN A CLASS YET" : "CLASS ROSTER"}</p><h1 id="class-title">{data.classRoom.name}</h1><p>{data.students.length} {data.students.length === 1 ? "student" : "students"}{isNewStudents ? " who joined a session with a name that wasn't on a class list. Move them into a class when you're ready." : ""}</p></div>{#if !isNewStudents}<div class="class-roster-actions"><button class="assign-open" type="button" on:click={() => { addStudentsError = ""; addingStudents = true; }}><Icon name="plus" size={16} /> Add students</button></div>{/if}</header>
 
   {#if data.progressions.length && !data.enrollments.some((enrollment) => data.students.some((student) => student.id === enrollment.studentId))}
-    <aside class="class-next-step"><span class="class-next-step-icon"><Icon name="route" size={19} /></span><div><strong>Your learning paths are ready.</strong><p>{data.students.length ? "Select a student below and choose Assign to give them a path. Then release their first quiz when you're ready." : "Share the class code with learners. Once they join, assign them a learning path and release their first quiz."}</p></div></aside>
+    <aside class="class-next-step"><span class="class-next-step-icon"><Icon name="route" size={19} /></span><div><strong>Your learning paths are ready.</strong><p>{data.students.length ? "Select a student below and choose Assign to give them a path. Then release their first quiz when you're ready." : "Add students, or start a session from Home so they can join. Then assign them a learning path and release their first quiz."}</p></div></aside>
   {/if}
 
   {#if bulkMessage}<p class="message success">{bulkMessage}</p>{/if}
