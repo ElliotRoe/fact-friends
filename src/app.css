@@ -1722,3 +1722,16 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .sidebar-bottom .sidebar-foot { margin-top: 0; }
 .text-link { display: inline; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #6748d1; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .text-link:hover { color: #4d399b; transform: none; background: none; }
+
+/* First-time setup. */
+.setup-choice { position: relative; display: grid; gap: 6px; padding: 18px; border: 1px solid #e0dbe8; border-radius: 14px; background: #fff; color: #26233a; text-decoration: none; cursor: pointer; }
+.setup-choice:hover { border-color: #7456e8; background: #f7f4ff; }
+.setup-choice strong { display: flex; align-items: center; gap: 8px; }
+.setup-choice small { color: #77728c; line-height: 1.45; }
+.network-result { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 18px; padding: 16px; border: 1px solid #e8e2ef; border-radius: 14px; background: #fffdfa; }
+.network-result .light { margin-top: 5px; }
+.network-result p { margin: 4px 0 0; color: #625d72; line-height: 1.5; }
+.network-result.good { border-color: #cde8d3; background: #f3fbf4; }
+.network-result.partial { border-color: #f0d9b5; background: #fff7ea; }
+.network-result.bad { border-color: #f1cbc7; background: #fff3f2; }
+.network-advice { font-size: .85rem; }

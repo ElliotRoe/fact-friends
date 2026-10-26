@@ -29,7 +29,9 @@
     if (signupMode === "closed" && !names.length) { error = "Add at least one student or import a roster."; return; }
     if (names.length) error = studentNamesProblem(get(account), "", names);
     if (error) return;
-    goto(`/teacher/classes/${createClass(name, signupMode, names)}`);
+    const classId = createClass(name, signupMode, names);
+    // During first-time setup, the network check comes next.
+    goto(get(account).settings.setupDone ? `/teacher/classes/${classId}` : "/teacher/setup?stage=network");
   }
 </script>
 

@@ -2,10 +2,11 @@
   import { goto } from "$app/navigation";
   import { account } from "$lib/account";
 
-  // The teacher's front door: their first class if they have one, otherwise
-  // setting up the first one.
+  // The teacher's front door: first-time setup for someone new, then their
+  // first class, or making one if they have none.
   $effect(() => {
     const first = $account.classes[0];
-    goto(first ? `/teacher/classes/${first.id}` : "/teacher/classes/new", { replaceState: true });
+    const next = !$account.settings.setupDone ? "/teacher/setup" : first ? `/teacher/classes/${first.id}` : "/teacher/classes/new";
+    goto(next, { replaceState: true });
   });
 </script>
