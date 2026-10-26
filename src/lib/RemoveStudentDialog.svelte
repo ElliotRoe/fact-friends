@@ -6,7 +6,6 @@
   // what happens before anything is removed; there is no undo.
   export let studentName: string;
   export let pathCount: number;
-  export let oneOffCount: number;
   export let attemptCount: number;
   export let classmates: { id: string; name: string }[];
   export let busy = false;
@@ -18,18 +17,15 @@
   let mergeIntoId = "";
 
   $: keptName = classmates.find((classmate) => classmate.id === mergeIntoId)?.name ?? "";
-  $: work = describeWork(pathCount, oneOffCount, attemptCount);
+  $: work = describeWork(pathCount, attemptCount);
   $: ready = choice === "delete" || Boolean(mergeIntoId);
 
   function plural(count: number, one: string, many: string) {
     return `${count} ${count === 1 ? one : many}`;
   }
 
-  function describeWork(paths: number, oneOffs: number, attempts: number) {
-    const places = [
-      paths ? plural(paths, "learning path", "learning paths") : "",
-      oneOffs ? plural(oneOffs, "quiz on its own", "quizzes on their own") : "",
-    ].filter(Boolean).join(" and ");
+  function describeWork(paths: number, attempts: number) {
+    const places = paths ? plural(paths, "learning path", "learning paths") : "";
     if (!places && !attempts) return "";
     if (!places) return `${studentName} has ${plural(attempts, "quiz attempt", "quiz attempts")}.`;
     return `${studentName} is on ${places}, with ${plural(attempts, "quiz attempt", "quiz attempts")}.`;

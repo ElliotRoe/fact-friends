@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { invalidateAll } from "$app/navigation";
   import { onMount } from "svelte";
   import Icon from "$lib/Icon.svelte";
   import { pushToast } from "$lib/toasts";
+  import { readImport } from "$lib/importSource";
+  import { createQuiz, importPath } from "$lib/library";
+  import type { ProgressionRecord as FullProgression, QuizRecord as FullQuiz } from "$lib/exportRecord";
   import type { Problem } from "$lib/quizProblems";
 
-  export let classId: string;
   export let onClose: () => void;
   export let initialFiles: File[] = [];
   export let initialText = "";
@@ -95,21 +96,18 @@
     staged = singleQuiz ? [item] : [...staged, item];
   }
 
-  // Everything added goes through the server, so what is listed is exactly what
-  // the server understood — not a second guess made in the browser.
-  async function read(body: FormData, source: string) {
+  async function read(source: File | string, name: string) {
     reading = true;
     try {
-      const response = await fetch("/api/import/read", { method: "POST", body });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        pushToast("error", result.message || `We could not read ${source}.`, result.detail || "Please try again.");
+      const result = await readImport(source);
+      if (!result.ok) {
+        pushToast("error", result.message || `We could not read ${name}.`, result.detail || "Please try again.");
         return false;
       }
-      stage(result, source);
+      stage(result.parsed, name);
       return true;
     } catch (caught) {
-      pushToast("error", `We could not read ${source}.`, caught instanceof Error && caught.message ? caught.message : "Check your connection and try again.");
+      pushToast("error", `We could not read ${name}.`, caught instanceof Error && caught.message ? caught.message : "Please try again.");
       return false;
     } finally {
       reading = false;
@@ -123,9 +121,7 @@
       chosen = chosen.slice(0, 1);
     }
     for (const file of chosen) {
-      const body = new FormData();
-      body.append("file", file);
-      await read(body, file.name);
+      await read(file, file.name);
     }
     if (fileInput) fileInput.value = "";
   }
@@ -136,9 +132,7 @@
     if (initialFiles.length) {
       addFiles(initialFiles);
     } else if (initialText) {
-      const body = new FormData();
-      body.append("text", initialText);
-      read(body, "pasted text");
+      read(initialText, "pasted text");
     }
   });
 
@@ -156,9 +150,7 @@
     const text = event.clipboardData?.getData("text/plain")?.trim();
     if (!text) return;
     event.preventDefault();
-    const body = new FormData();
-    body.append("text", text);
-    read(body, "pasted text");
+    read(text, "pasted text");
   }
 
   let dialogEl: HTMLElement;
@@ -218,23 +210,24 @@
         return kept.map((quiz) => ({ kind: "quiz", quiz: quiz.record }));
       });
 
-      const response = await fetch("/api/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ class: classId, items }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        pushToast("error", result.message || "We could not finish that import.", result.detail || "");
-        return;
+      let quizzes = 0;
+      let progressions = 0;
+      for (const item of items) {
+        if (item.kind === "progression") {
+          importPath(item.progression as FullProgression);
+          quizzes += item.progression.quizzes.length;
+          progressions += 1;
+        } else {
+          createQuiz(item.quiz as FullQuiz);
+          quizzes += 1;
+        }
       }
-      const parts = [describe(result.quizzes, "quiz", "quizzes")];
-      if (result.progressions) parts.push(describe(result.progressions, "learning path", "learning paths"));
+      const parts = [describe(quizzes, "quiz", "quizzes")];
+      if (progressions) parts.push(describe(progressions, "learning path", "learning paths"));
       pushToast("success", `Imported ${parts.join(" and ")}.`);
-      await invalidateAll();
       onClose();
     } catch (caught) {
-      pushToast("error", "We could not finish that import.", caught instanceof Error && caught.message ? caught.message : "Check your connection and try again.");
+      pushToast("error", "We could not finish that import.", caught instanceof Error && caught.message ? caught.message : "Please try again.");
     } finally {
       importing = false;
     }

@@ -1,0 +1,111 @@
+import type { Operation, Problem } from "$lib/quizProblems";
+import type { ShadeId } from "$lib/shades";
+
+// Everything a teacher has, kept in their own browser. There is no server: this
+// is the record. See docs/adr/0003-student-data-lives-only-on-the-teachers-computer.md.
+export type Account = {
+  version: 1;
+  settings: Settings;
+  classes: ClassRoom[];
+  students: Student[];
+  quizzes: Quiz[];
+  paths: LearningPath[];
+  enrollments: Enrollment[];
+  attempts: Attempt[];
+};
+
+export type Settings = {
+  // Whether a quiz can be handed in with blanks.
+  allowIncompleteAnswers: boolean;
+  // Set once first-time setup is finished, so it is never shown again.
+  setupDone: boolean;
+  lastBackupAt: string | null;
+};
+
+export type ClassRoom = {
+  id: string;
+  name: string;
+  // Six digits students type to reach this class while it is live.
+  classCode: string;
+  // "open" lets students add themselves by typing a new name; "closed" only
+  // admits names already on the roster.
+  signupMode: "open" | "closed";
+  createdAt: string;
+};
+
+export type Student = {
+  id: string;
+  classId: string;
+  name: string;
+  // The name squashed to lowercase letters, so "Maya R." and "maya r" match.
+  loginName: string;
+  // Accommodations follow the student into every quiz they sit.
+  extraTimeMinutes: number;
+};
+
+export type Quiz = {
+  id: string;
+  // Marks one of the ready-made quizzes ("multiplication:3"), or "".
+  starter: string;
+  title: string;
+  problems: Problem[];
+  timeLimitSeconds: number;
+  showScore: boolean;
+  passMessage: string;
+  icon: string;
+  shade: ShadeId | "";
+};
+
+// A learning path belongs to the teacher, not a class: see
+// docs/adr/0005-learning-paths-belong-to-the-teacher.md.
+export type LearningPath = {
+  id: string;
+  starter: string;
+  name: string;
+  description: string;
+  passPercentage: number;
+  // Students meet the questions one at a time rather than as a sheet.
+  oneAtATime: boolean;
+  // Students get their wrong answers back to study after a quiz.
+  showAnswers: boolean;
+  // Attempts unlock automatically without a teacher release.
+  selfPaced: boolean;
+  icon: string;
+  shade: ShadeId | "";
+  // In order. A step has its own id so a student's place survives reordering.
+  steps: Step[];
+};
+
+export type Step = { id: string; quizId: string };
+
+export type Enrollment = {
+  id: string;
+  pathId: string;
+  studentId: string;
+  stepId: string;
+  status: "active" | "completed";
+  // The student may sit their current step now.
+  released: boolean;
+};
+
+// One question as the student answered it. Each records its own operator, so
+// editing the quiz afterwards never rewrites what the student was asked.
+export type Response = { top: number; bottom: number; op: Operation; answer: string; correct: boolean };
+
+export type Attempt = {
+  id: string;
+  studentId: string;
+  pathId: string;
+  stepId: string;
+  quizId: string;
+  // Kept with the attempt so history still reads right after the quiz is
+  // renamed or deleted.
+  quizTitle: string;
+  correct: number;
+  total: number;
+  passed: boolean;
+  leveledUp: boolean;
+  completedAt: string;
+  secondsRemaining: number;
+  responses: Response[];
+};

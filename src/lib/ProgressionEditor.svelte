@@ -4,18 +4,23 @@
   import IconPicker from "$lib/IconPicker.svelte";
   import ProgressionPreview from "$lib/ProgressionPreview.svelte";
   import { shadeClass, type ShadeId } from "$lib/shades";
-  import type { Problem } from "$lib/quizProblems";
+  import { account } from "$lib/account";
+  import { classesOnPaths, createPath, updatePath } from "$lib/library";
+  import type { LearningPath, Quiz } from "$lib/types";
 
-  type Quiz = { id: string; data: { title: string; problems?: Problem[] } };
-  type Progression = { id: string; name: string; description: string; passPercentage: number; oneAtATime?: boolean; showAnswers?: boolean; selfPaced?: boolean; quizIds: string[]; icon?: string | null; shade?: ShadeId | null };
+  export let progression: LearningPath | null = null;
 
-  export let classId: string;
-  export let quizzes: Quiz[];
-  export let progression: Progression | null = null;
-
+  $: quizzes = $account.quizzes;
   const editing = Boolean(progression?.id);
-  $: base = `/teacher/classes/${classId}/progressions`;
+  const base = "/teacher/paths";
   $: returnPath = editing ? `${base}/${progression?.id}` : base;
+
+  // How far a change here reaches: every student on this path, in every class.
+  $: reachStudents = $account.enrollments.filter((enrollment) => enrollment.pathId === progression?.id).length;
+  $: reachClasses = progression ? classesOnPaths($account, [progression.id]) : [];
+  $: reachText = !reachStudents
+    ? "No students on this path yet"
+    : `${reachStudents} ${reachStudents === 1 ? "student" : "students"} in ${reachClasses.length} ${reachClasses.length === 1 ? "class" : "classes"} · changes reach all of them`;
 
   let name = progression?.name ?? "";
   let description = progression?.description ?? "";
@@ -29,7 +34,7 @@
   // Self-paced paths make each retry or next step available automatically.
   // A brand-new path lets students work through it at their own pace.
   let selfPaced = progression ? progression.selfPaced === true : true;
-  let quizIds: string[] = progression?.quizIds ?? []; // Chosen quizzes, in the order learners will work through them.
+  let quizIds: string[] = progression?.steps.map((step) => step.quizId) ?? []; // Chosen quizzes, in the order learners will work through them.
   let icon: string | null = progression?.icon || null;
   let shade: ShadeId | null = progression?.shade || null;
   let error = "";
@@ -52,14 +57,14 @@
   $: steps = quizIds
     .map((id) => quizzes.find((quiz) => quiz.id === id))
     .filter((quiz): quiz is Quiz => Boolean(quiz))
-    .map((quiz) => ({ id: quiz.id, title: quiz.data.title, questionCount: (quiz.data.problems ?? []).length }));
+    .map((quiz) => ({ id: quiz.id, title: quiz.title, questionCount: quiz.problems.length }));
 
   // Quizzes are no longer grouped by operation, so the whole library lists A–Z.
   $: listedQuizzes = quizzes
     .slice()
-    .sort((a, b) => a.data.title.localeCompare(b.data.title, undefined, { sensitivity: "base" }));
+    .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
   $: filteredQuizzes = listedQuizzes.filter((quiz) =>
-    quiz.data.title.toLocaleLowerCase().includes(quizSearch.trim().toLocaleLowerCase()),
+    quiz.title.toLocaleLowerCase().includes(quizSearch.trim().toLocaleLowerCase()),
   );
 
   // Ticking a quiz adds it to the end of the path; the order is set by dragging on the right.
@@ -74,18 +79,10 @@
     if (!name.trim()) { error = "Give this learning path a name first."; return; }
     if (!quizIds.length) { error = "Add at least one quiz to the path."; return; }
     saving = true; error = "";
-    const body = { class: classId, name: name.trim(), description: description.trim(), passPercentage, oneAtATime, showAnswers, selfPaced, quizIds, icon, shade };
-    try {
-      const response = editing
-        ? await fetch(`/api/progressions/${progression?.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        : await fetch("/api/progressions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      await goto(returnPath);
-    } catch (caught) {
-      error = caught instanceof Error ? caught.message : "We could not save this learning path.";
-      saving = false;
-    }
+    const fields = { name, description, passPercentage, oneAtATime, showAnswers, selfPaced, icon: icon ?? "", shade: shade ?? "" as const };
+    if (progression) updatePath(progression.id, fields, quizIds);
+    const savedId = progression?.id ?? createPath(fields, quizIds);
+    await goto(`${base}/${savedId}`);
   }
 </script>
 
@@ -93,6 +90,7 @@
   <header class="editor-bar">
     <a class="editor-back" href={returnPath}><Icon name="arrow-left" size={14} /> {editing ? "Learning path details" : "Learning paths"}</a>
     <span class="editor-crumb">{editing ? "Editing learning path" : "New learning path"}</span>
+    {#if editing}<span class="bar-reach" class:shared={reachClasses.length > 1} title={reachClasses.length ? `Used by: ${reachClasses.join(", ")}` : "No students on this path yet"}><Icon name="users" size={13} /> {reachText}</span>{/if}
     <div class="editor-bar-actions">
       <a class="editor-cancel" href={returnPath}>Cancel</a>
       <button class="editor-save" type="button" disabled={saving} on:click={save}>{saving ? "Saving…" : editing ? "Save changes" : "Save learning path"}</button>
@@ -169,7 +167,7 @@
                   {@const chosen = quizIds.includes(quiz.id)}
                   <button type="button" class:chosen aria-pressed={chosen} on:click={() => toggle(quiz.id)}>
                     <span class="step-check">{#if chosen}<Icon name="check" size={14} />{/if}</span>
-                    <div><strong>{quiz.data.title}</strong><small>{(quiz.data.problems ?? []).length} questions</small></div>
+                    <div><strong>{quiz.title}</strong><small>{quiz.problems.length} questions</small></div>
                   </button>
                 {/each}
               </div>

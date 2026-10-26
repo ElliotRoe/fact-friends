@@ -2,7 +2,6 @@
   import ImportDialog from "$lib/ImportDialog.svelte";
   import type { Problem } from "$lib/quizProblems";
 
-  export let classId: string;
   // Passed straight to the dialog: on the quiz editor one quiz comes in and is
   // handed back, rather than being filed away in the library.
   export let singleQuiz = false;
@@ -92,5 +91,5 @@
 {/if}
 
 {#if open}
-  <ImportDialog {classId} {singleQuiz} {onImport} initialFiles={droppedFiles} initialText={pastedText} onClose={close} />
+  <ImportDialog {singleQuiz} {onImport} initialFiles={droppedFiles} initialText={pastedText} onClose={close} />
 {/if}

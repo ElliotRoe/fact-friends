@@ -1639,3 +1639,24 @@ main.landing-page::before, main.landing-page::after { display: none; }
   .doc-page { padding-top: 96px; }
   .doc-photo { transform: none; }
 }
+
+/* Teacher workspace: the class dropdown at the top of the sidebar. */
+.class-picker { position: relative; margin: 30px 0 18px; }
+.class-picker .class-switcher { width: 100%; margin: 0; border-color: #e8e2ef; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.class-picker .class-switcher:hover { border-color: #cfc3ee; background: #f7f4ff; transform: none; }
+.class-picker-menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; left: 0; display: grid; gap: 2px; max-height: 60vh; padding: 6px; overflow-y: auto; border: 1px solid #e5dfeb; border-radius: 10px; background: #fffdfa; box-shadow: 0 12px 30px rgba(38, 35, 58, .12); }
+.class-picker-menu a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #3c3852; font-size: .88rem; font-weight: 800; text-decoration: none; }
+.class-picker-menu a span { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 6px; background: #eee9ff; color: #6748d1; font-family: Fraunces, Georgia, serif; }
+.class-picker-menu a:hover, .class-picker-menu a.active { background: #f1edff; color: #4d399b; }
+.class-picker-menu .class-picker-new { border-top: 1px solid #efe9f5; border-radius: 0 0 8px 8px; color: #6748d1; }
+.sidebar-foot { display: flex !important; align-items: center; justify-content: space-between; margin-top: auto; }
+.sidebar-foot a { flex: 1; }
+.sidebar-foot .sidebar-help { margin: 0; }
+@media (max-width: 760px) { .class-picker { margin: 14px 0 0; }.sidebar-foot { margin-top: 0; } }
+.settings-page .student-accommodations { margin-bottom: 28px; }
+.settings-page .accommodation-row + .accommodation-row { margin-top: 10px; }
+.settings-file-button { position: relative; display: inline-flex; padding: 10px 13px; overflow: hidden; }
+.settings-file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.backup-reminder { display: flex; align-items: center; gap: 12px; margin: 0 0 24px; padding: 12px 14px; border: 1px solid #f0d9b5; border-radius: 12px; background: #fff7ea; color: #6d4b16; font-size: .86rem; }
+.backup-reminder p { flex: 1; margin: 0; }
+.backup-reminder button { padding: 8px 12px; }

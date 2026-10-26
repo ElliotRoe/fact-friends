@@ -9,38 +9,37 @@
   import { shadeClass, type ShadeId } from "$lib/shades";
   import { pushToast } from "$lib/toasts";
   import { makeProblem, operations, problemProblem, readProblems, symbolFor, type Operation, type Problem } from "$lib/quizProblems";
-  import { formatTimeLimit, resolveTimeLimitSeconds, stepTimeLimitSeconds, timeLimitLabel } from "$lib/timeLimit";
-
-  // `timeLimitMinutes` is what quizzes saved before the limit became seconds
-  // carry. Saving rewrites the whole settings object, so a quiz converts itself
-  // the first time anyone saves it.
-  type QuizData = { title: string; problems: Problem[]; timeLimitSeconds: number; timeLimitMinutes?: number; showScore: boolean; passMessage: string; icon: string | null; shade: ShadeId | null };
+  import { formatTimeLimit, stepTimeLimitSeconds, timeLimitLabel } from "$lib/timeLimit";
+  import { account } from "$lib/account";
+  import { createQuiz, duplicateQuiz, quizReach, updateQuiz } from "$lib/library";
+  import { downloadQuizPdf } from "$lib/downloads";
+  import type { Quiz } from "$lib/types";
 
   const DEFAULT_TIME_LIMIT_SECONDS = 120;
 
-  export let classId: string;
-  export let quiz: { id: string; data: Partial<QuizData> } | null = null;
-  // How far a change here reaches: the classes whose learning paths use this
-  // quiz. A quiz being written for the first time has no reach yet.
-  export let reach: { classes: string[]; paths: number; usedByCurrentClass: boolean } | null = null;
+  export let quiz: Quiz | null = null;
 
+  // How far a change here reaches: the learning paths using this quiz, and the
+  // classes with students on them. A new quiz has no reach yet.
+  $: reach = quiz ? quizReach($account, quiz.id) : null;
   $: reachText =
-    !reach || !reach.classes.length
-      ? "Not used by a class yet"
-      : reach.classes.length === 1
-        ? `Used in 1 class · ${reach.classes[0]}`
-        : `Used in ${reach.classes.length} classes · changes reach all of them`;
+    !reach || !reach.paths
+      ? "Not in a learning path yet"
+      : !reach.classes.length
+        ? `In ${reach.paths} ${reach.paths === 1 ? "learning path" : "learning paths"}`
+        : reach.classes.length === 1
+          ? `Used in 1 class · ${reach.classes[0]}`
+          : `Used in ${reach.classes.length} classes · changes reach all of them`;
 
   const editing = Boolean(quiz?.id);
-  let title = quiz?.data?.title ?? "";
-  // The quiz is simply this list. Nothing generates it on the fly any more, so
-  // the order here is exactly the order a student sits.
-  let problems: Problem[] = readProblems(quiz?.data?.problems);
-  let timeLimitSeconds = quiz ? resolveTimeLimitSeconds(quiz.data) : DEFAULT_TIME_LIMIT_SECONDS;
-  let showScore = quiz?.data?.showScore ?? true;
-  let passMessage = quiz?.data?.passMessage ?? "Great work! You finished this quiz.";
-  let icon: string | null = quiz?.data?.icon ?? null;
-  let shade: ShadeId | null = quiz?.data?.shade ?? null;
+  let title = quiz?.title ?? "";
+  // The quiz is simply this list, in exactly the order a student sits.
+  let problems: Problem[] = readProblems(quiz?.problems);
+  let timeLimitSeconds = quiz ? quiz.timeLimitSeconds : DEFAULT_TIME_LIMIT_SECONDS;
+  let showScore = quiz?.showScore ?? true;
+  let passMessage = quiz?.passMessage ?? "Great work! You finished this quiz.";
+  let icon: string | null = quiz?.icon || null;
+  let shade: ShadeId | null = quiz?.shade || null;
 
   // Questions the fact-family panel would insert. They show in the quiz itself,
   // highlighted, until they are inserted for real or the panel goes quiet.
@@ -137,7 +136,7 @@
   // Everything unsaved lives only in this component, so a stray refresh used to
   // take it. The draft is keyed per quiz, and cleared the moment it matches what
   // is on the server or the quiz is saved.
-  const draftKey = `fact-friends:quiz-draft:${classId}:${quiz?.id ?? "new"}`;
+  const draftKey = `fact-friends:quiz-draft:${quiz?.id ?? "new"}`;
   let hydrated = false; // Nothing is written until any stored draft has been read.
   let restoredFrom = ""; // When set, a draft was recovered and can still be discarded.
   let draftTimer: ReturnType<typeof setTimeout> | undefined;
@@ -370,7 +369,7 @@
       pushToast("error", "Save this quiz before exporting it.", "The PDF is built from the saved quiz, so it needs saving first.");
       return;
     }
-    window.location.href = `/api/quizzes/${quiz.id}/pdf`;
+    downloadQuizPdf(quiz);
   }
 
   function quizMarkdown(): string {
@@ -411,47 +410,23 @@
     if (problems.length > 150) { error = "Keep the quiz to 150 questions or fewer."; return; }
     if (faults.size) { error = `Fix the highlighted question${faults.size === 1 ? "" : "s"}: ${[...faults.values()][0]}`; return; }
     saving = true; error = "";
-    const data = { title: title.trim(), problems, timeLimitSeconds, showScore, passMessage: passMessage.trim(), icon, shade };
-    try {
-      const response = editing
-        ? await fetch(`/api/quizzes/${quiz?.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) })
-        : await fetch("/api/quizzes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      clearTimeout(draftTimer);
-      forgetDraft();
-      await goto(`/teacher/classes/${classId}/quizzes`);
-    } catch (caught) {
-      error = caught instanceof Error ? caught.message : "We could not save this quiz.";
-      saving = false;
-    }
+    const fields = { title: title.trim(), problems, timeLimitSeconds, showScore, passMessage: passMessage.trim(), icon: icon ?? "", shade: shade ?? "" as const };
+    if (quiz) updateQuiz(quiz.id, fields);
+    else createQuiz(fields);
+    clearTimeout(draftTimer);
+    forgetDraft();
+    await goto("/teacher/quizzes");
   }
 
-  // The escape hatch for a shared quiz: a plain, independent copy, with only
-  // this class's path repointed at it. Every other class using the original
-  // keeps using the original, and a later edit to either quiz never reaches
-  // the other.
-  let copying = false;
-  async function copyForClass() {
+  // The escape hatch for a shared quiz: a plain, independent copy that no
+  // path uses yet, so it can be changed without reaching anyone else.
+  function makeCopy() {
     if (!quiz?.id) return;
     if (dirty) { pushToast("error", "Save your changes first.", "The copy is made from what is saved, so save before copying."); return; }
-    if (!confirm(`Make a separate copy of "${title.trim() || "this quiz"}" for this class? This class's path will use the copy from now on; every other class keeps using the original.`)) return;
-    copying = true;
-    try {
-      const response = await fetch(`/api/quizzes/${quiz.id}/copy-for-class`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classId }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      pushToast("success", "Made a separate copy for this class.", "Other classes still use the original quiz.");
-      forgetDraft();
-      await goto(`/teacher/classes/${classId}/quizzes/${result.id}`);
-    } catch (caught) {
-      pushToast("error", caught instanceof Error ? caught.message : "We could not make a copy of this quiz.");
-      copying = false;
-    }
+    const copyId = duplicateQuiz(quiz.id);
+    pushToast("success", "Made a separate copy.", "Swap it into a learning path to use it there instead.");
+    forgetDraft();
+    goto(`/teacher/quizzes/${copyId}`);
   }
 </script>
 
@@ -459,10 +434,10 @@
 
 <!-- A PDF dropped or a quiz pasted anywhere in the editor adds its questions
      here, the same way it imports on the library screens. -->
-<ImportDropTarget {classId} singleQuiz onImport={addImportedQuestions} bind:open={importOpen}>
+<ImportDropTarget singleQuiz onImport={addImportedQuestions} bind:open={importOpen}>
 <div class={`editor-screen ${sheetClass}`}>
   <header class="editor-bar editor-bar-quiz">
-    <a class="editor-back" href={`/teacher/classes/${classId}/quizzes`}><Icon name="arrow-left" size={14} /> Quizzes</a>
+    <a class="editor-back" href="/teacher/quizzes"><Icon name="arrow-left" size={14} /> Quizzes</a>
 
     <div class="bar-title-row">
       <IconPicker {shade} name={icon} fallback="clipboard-list" compact title="Quiz icon and colour" onChange={(next) => { icon = next.name; shade = next.shade; }} />
@@ -471,9 +446,9 @@
         <span class="bar-reach" class:shared={(reach?.classes.length ?? 0) > 1} title={reach?.classes.length ? `Used by: ${reach.classes.join(", ")}` : "No class is using this quiz yet"}>
           <Icon name="users" size={13} /> {reachText}
         </span>
-        {#if reach?.usedByCurrentClass}
-          <button type="button" class="editor-ghost bar-copy-button" disabled={copying} title="Make a plain copy of this quiz just for this class, without changing it for anyone else" on:click={copyForClass}>
-            <Icon name="copy" size={14} /> {copying ? "Copying…" : "Make a copy for this class"}
+        {#if reach?.paths}
+          <button type="button" class="editor-ghost bar-copy-button" title="Make a plain copy of this quiz, without changing it for anyone else" on:click={makeCopy}>
+            <Icon name="copy" size={14} /> Make a copy
           </button>
         {/if}
       {/if}
