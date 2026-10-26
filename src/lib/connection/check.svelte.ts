@@ -4,7 +4,7 @@ import { judge, report, type Findings, type ServerTry, type Verdict } from './di
 /**
  * Checks whether this computer's network is good for hosting: that it can
  * reach the matchmaking server (and not a filter's page in its place), open
- * the live connection a live class keeps to it, and reach the relay students fall
+ * the live connection a session keeps to it, and reach the relay students fall
  * back on. Runs once per page load and again when the computer comes back
  * online; the workspace's status light shows the answer.
  */

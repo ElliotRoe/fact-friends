@@ -1,11 +1,11 @@
 import type { DataConnection, Peer } from 'peerjs';
 
 /**
- * The teacher's tab registers `classPrefix + CLASS CODE` on the matchmaking
- * server while a class is live; students dial that address after typing the
+ * The teacher's tab registers `sessionPrefix + SESSION CODE` on the matchmaking
+ * server while a session runs; students dial that address after typing the
  * code. See docs/adr/0003.
  */
-export const classPrefix = 'factfriends-';
+export const sessionPrefix = 'factfriends-';
 
 /**
  * The matchmaking server (a standard PeerJS server, shared with Happy Hallways

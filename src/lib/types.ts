@@ -20,21 +20,27 @@ export type Settings = {
   // Set once first-time setup is finished, so it is never shown again.
   setupDone: boolean;
   lastBackupAt: string | null;
+  // Six digits students type to join a session. It stays the same from day
+  // to day until the teacher asks for a new one. See docs/adr/0006.
+  sessionCode: string;
+  joiningRule: JoiningRule;
 };
 
+// What happens when a student types a name that isn't on any class list.
+// class-lists: they're turned away. ask: the teacher adds them or turns them
+// away. anyone: they're added straight away.
+export type JoiningRule = "class-lists" | "ask" | "anyone";
+
+// A class is a roster: a name and the students on it.
 export type ClassRoom = {
   id: string;
   name: string;
-  // Six digits students type to reach this class while it is live.
-  classCode: string;
-  // "open" lets students add themselves by typing a new name; "closed" only
-  // admits names already on the roster.
-  signupMode: "open" | "closed";
   createdAt: string;
 };
 
 export type Student = {
   id: string;
+  // "" for New students: added during a session and not yet in a class.
   classId: string;
   name: string;
   // The name squashed to lowercase letters, so "Maya R." and "maya r" match.

@@ -1,23 +1,23 @@
 import type { DataConnection, Peer } from "peerjs";
-import { classPrefix, createPeer, keepAlive } from "$lib/peer";
+import { sessionPrefix, createPeer, keepAlive } from "$lib/peer";
 import type { FinishedQuiz } from "$lib/progress";
 import type { ToStudent, ToTeacher } from "$lib/live/messages";
 
-// A student's side of a live class. The device connects straight to the
+// A student's side of a session. The device connects straight to the
 // teacher's computer; if it can't, finished quizzes wait here until it can.
 // See docs/adr/0003.
 
 // --- Who is on this device ---
 // "Remember me" keeps it after the browser closes; otherwise it lasts only as
 // long as the tab, which suits a shared Chromebook cart.
-export type Identity = { classCode: string; studentId: string; name: string };
+export type Identity = { sessionCode: string; studentId: string; name: string };
 const identityKey = "fact-friends.student";
 
-export function rememberedIdentity(classCode: string): Identity | null {
+export function rememberedIdentity(sessionCode: string): Identity | null {
   for (const storage of [sessionStorage, localStorage]) {
     try {
       const saved = JSON.parse(storage.getItem(identityKey) ?? "null") as Identity | null;
-      if (saved?.classCode === classCode && saved.studentId) return saved;
+      if (saved?.sessionCode === sessionCode && saved.studentId) return saved;
     } catch {
       // Unreadable: ask for the name again.
     }
@@ -44,9 +44,9 @@ export function forgetIdentity() {
 }
 
 // --- Results waiting to reach the teacher ---
-// Kept per class code. Any student opening that class on this device sends
-// them, so work done on a shared device still arrives.
-type Waiting = { classCode: string; result: FinishedQuiz };
+// Kept per session code. Any student joining that session on this device
+// sends them, so work done on a shared device still arrives.
+type Waiting = { sessionCode: string; result: FinishedQuiz };
 const outboxKey = "fact-friends.outbox";
 
 function readOutbox(): Waiting[] {
@@ -65,12 +65,12 @@ function writeOutbox(waiting: Waiting[]) {
   }
 }
 
-export function holdResult(classCode: string, result: FinishedQuiz) {
-  writeOutbox([...readOutbox(), { classCode, result }]);
+export function holdResult(sessionCode: string, result: FinishedQuiz) {
+  writeOutbox([...readOutbox(), { sessionCode, result }]);
 }
 
-export function waitingResults(classCode: string): FinishedQuiz[] {
-  return readOutbox().filter((held) => held.classCode === classCode).map((held) => held.result);
+export function waitingResults(sessionCode: string): FinishedQuiz[] {
+  return readOutbox().filter((held) => held.sessionCode === sessionCode).map((held) => held.result);
 }
 
 export function letGo(ids: string[]) {
@@ -79,16 +79,16 @@ export function letGo(ids: string[]) {
 
 // --- The connection ---
 // connecting: dialling. connected: talking to the teacher's computer.
-// unreachable: the class isn't live right now, or the network is in the way;
+// unreachable: there's no session running right now, or the network is in the way;
 // it keeps trying.
 export type LinkStatus = "connecting" | "connected" | "unreachable";
 
-export type ClassLink = { send: (message: ToTeacher) => void; close: () => void };
+export type SessionLink = { send: (message: ToTeacher) => void; close: () => void };
 
-export async function connectToClass(
-  classCode: string,
+export async function connectToSession(
+  sessionCode: string,
   handlers: { onStatus: (status: LinkStatus) => void; onMessage: (message: ToStudent) => void },
-): Promise<ClassLink> {
+): Promise<SessionLink> {
   let peer: Peer | null = null;
   let connection: DataConnection | null = null;
   let closed = false;
@@ -108,7 +108,7 @@ export async function connectToClass(
       return tryAgainSoon();
     }
     connection?.close();
-    const opening = peer.connect(classPrefix + classCode, { reliable: true });
+    const opening = peer.connect(sessionPrefix + sessionCode, { reliable: true });
     connection = opening;
     // A connection that never opens is as good as refused.
     const giveUp = window.setTimeout(() => {
@@ -129,8 +129,8 @@ export async function connectToClass(
   handlers.onStatus("connecting");
   peer = await createPeer();
   peer.on("open", dial);
-  // "peer-unavailable" means nobody is answering at the class's address: the
-  // teacher hasn't gone live, or their tab is closed.
+  // "peer-unavailable" means nobody is answering at the session's address: the
+  // teacher hasn't started a session, or their tab is closed.
   peer.on("error", () => tryAgainSoon());
 
   return {

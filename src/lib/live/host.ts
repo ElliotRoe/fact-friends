@@ -1,48 +1,47 @@
 import { get, writable } from "svelte/store";
 import type { DataConnection, Peer } from "peerjs";
-import { account, findClass, loginName, placeOf } from "$lib/account";
-import { classPrefix, createPeer, keepAlive } from "$lib/peer";
+import { account, classNameOf, loginName, placeOf } from "$lib/account";
+import { sessionPrefix, createPeer, keepAlive } from "$lib/peer";
 import { recordAttempt, type Outcome } from "$lib/progress";
 import { addStudents } from "$lib/roster";
 import type { Account } from "$lib/types";
 import type { ToStudent, ToTeacher, Work } from "$lib/live/messages";
 
-// The teacher's side of a live class. While a class is live, this tab answers
-// at the class code's address, and students' devices connect straight to it.
-// Only one class is live at a time. See docs/adr/0003.
+// The teacher's side of a session. While a session runs, this tab answers at
+// the session code's address, and students' devices connect straight to it.
+// Students from any class can join. See docs/adr/0003 and docs/adr/0006.
 
 export type LiveState = {
-  classId: string | null;
-  // off: nothing live. starting: claiming the address. open: students can
-  // connect. taken: another tab or teacher holds this class code. trouble:
+  // off: no session. starting: claiming the address. open: students can
+  // connect. taken: another tab or teacher holds this session code. trouble:
   // the matchmaking server can't be reached right now, and it keeps trying.
   status: "off" | "starting" | "open" | "taken" | "trouble";
   connected: number;
 };
 
-export const live = writable<LiveState>({ classId: null, status: "off", connected: 0 });
+export const live = writable<LiveState>({ status: "off", connected: 0 });
 
-// Someone typed a name that isn't on the roster of an open class, and is
-// waiting for the teacher to decide.
+// The students who have joined, and whether each has a quiz open right now.
+export type Here = { studentId: string; taking: boolean };
+export const here = writable<Here[]>([]);
+
+// Someone typed a name that isn't on any class list, and is waiting for the
+// teacher to decide.
 export type Knock = { id: string; name: string };
 export const knocks = writable<Knock[]>([]);
 
 // Each device can hold its own connection, and the teacher's browser has to
-// answer every one, so a class is capped.
+// answer every one, so a session is capped.
 const maxDevices = 40;
 const liveKey = "fact-friends.live";
 
 let peer: Peer | null = null;
 // Who each connection belongs to, once the teacher's computer knows.
-const devices = new Map<DataConnection, { studentId: string | null }>();
+const devices = new Map<DataConnection, { studentId: string | null; taking: boolean }>();
 const waiting = new Map<string, DataConnection>();
 
 function send(connection: DataConnection, message: ToStudent) {
   if (connection.open) connection.send(message);
-}
-
-function liveClass(data: Account) {
-  return findClass(data, get(live).classId ?? "");
 }
 
 function workFor(data: Account, studentId: string): Work[] {
@@ -78,17 +77,16 @@ function workFor(data: Account, studentId: string): Work[] {
 function welcome(connection: DataConnection, studentId: string) {
   const data = get(account);
   const student = data.students.find((held) => held.id === studentId);
-  const classRoom = liveClass(data);
-  if (!student || !classRoom) return;
+  if (!student) return;
   if (devices.get(connection)?.studentId !== studentId) {
-    devices.set(connection, { studentId });
+    devices.set(connection, { studentId, taking: false });
     countDevices();
   }
   send(connection, {
     type: "welcome",
     studentId,
     studentName: student.name,
-    className: classRoom.name,
+    className: classNameOf(data, student.classId),
     extraTimeMinutes: student.extraTimeMinutes,
     allowIncompleteAnswers: data.settings.allowIncompleteAnswers,
     work: workFor(data, studentId),
@@ -97,44 +95,47 @@ function welcome(connection: DataConnection, studentId: string) {
 
 function hello(connection: DataConnection, name: string, studentId?: string) {
   const data = get(account);
-  const classRoom = liveClass(data);
-  if (!classRoom) return;
-  const roster = data.students.filter((student) => student.classId === classRoom.id);
-  const known = roster.find((student) => student.id === studentId) ?? roster.find((student) => student.loginName === loginName(name));
+  const known = data.students.find((student) => student.id === studentId);
   if (known) return welcome(connection, known.id);
+  const named = data.students.filter((student) => student.loginName === loginName(name));
+  if (named.length === 1) return welcome(connection, named[0].id);
+  if (named.length > 1) {
+    const choices = named.map((student) => ({ studentId: student.id, className: classNameOf(data, student.classId) }));
+    return send(connection, { type: "which-class", choices: choices.sort((a, b) => a.className.localeCompare(b.className)) });
+  }
   if (!loginName(name)) return send(connection, { type: "turned-away", message: "Type your name using letters." });
-  if (classRoom.signupMode === "closed") {
+  const rule = data.settings.joiningRule;
+  if (rule === "class-lists") {
     return send(connection, { type: "turned-away", message: "We couldn't find that name on your class list. Check the spelling, or ask your teacher." });
   }
+  if (rule === "anyone") return welcome(connection, addStudents("", [name.trim().slice(0, 120)])[0].id);
   const id = crypto.randomUUID();
   waiting.set(id, connection);
   knocks.update((list) => [...list, { id, name: name.trim().slice(0, 120) }]);
   send(connection, { type: "asking-teacher" });
 }
 
-// The teacher's answer to someone whose name wasn't on the roster: add them,
-// say who they really are, or turn them away.
+// The teacher's answer to someone whose name wasn't on any class list: add
+// them to New students, say who they really are, or turn them away.
 export function answerKnock(knockId: string, answer: { kind: "add" } | { kind: "same"; studentId: string } | { kind: "away" }) {
   const knock = get(knocks).find((held) => held.id === knockId);
   const connection = waiting.get(knockId);
   knocks.update((list) => list.filter((held) => held.id !== knockId));
   waiting.delete(knockId);
-  const classRoom = liveClass(get(account));
-  if (!knock || !connection || !classRoom) return;
+  if (!knock || !connection) return;
   if (answer.kind === "away") return send(connection, { type: "turned-away", message: "Your teacher didn't let this name in. Check with them, then try again." });
-  const studentId = answer.kind === "same" ? answer.studentId : addStudents(classRoom.id, [knock.name])[0].id;
+  const studentId = answer.kind === "same" ? answer.studentId : addStudents("", [knock.name])[0].id;
   welcome(connection, studentId);
 }
 
 function results(connection: DataConnection, finished: Extract<ToTeacher, { type: "results" }>["results"]) {
   const data = get(account);
-  const classRoom = liveClass(data);
-  if (!classRoom || !Array.isArray(finished)) return;
+  if (!Array.isArray(finished)) return;
   const outcomes: Record<string, Outcome> = {};
   for (const result of finished.slice(0, 50)) {
-    const student = data.students.find((held) => held.id === result?.studentId && held.classId === classRoom.id);
-    // A result for someone no longer in this class is acknowledged anyway, so
-    // the device that holds it can let it go.
+    const student = data.students.find((held) => held.id === result?.studentId);
+    // A result for someone who has since been removed is acknowledged anyway,
+    // so the device that holds it can let it go.
     outcomes[result.id] = student ? recordAttempt(result) : { passed: false, leveledUp: false, finishedPath: false, nextQuizTitle: "" };
   }
   send(connection, { type: "recorded", outcomes });
@@ -143,6 +144,7 @@ function results(connection: DataConnection, finished: Extract<ToTeacher, { type
 function receive(connection: DataConnection, message: ToTeacher) {
   if (message?.type === "hello") hello(connection, String(message.name ?? ""), message.studentId);
   else if (message?.type === "results") results(connection, message.results);
+  else if (message?.type === "quiz") taking(connection, message.taking === true);
 }
 
 function accept(connection: DataConnection) {
@@ -152,7 +154,7 @@ function accept(connection: DataConnection) {
       setTimeout(() => connection.close(), 1000);
       return;
     }
-    devices.set(connection, { studentId: null });
+    devices.set(connection, { studentId: null, taking: false });
     keepAlive(connection);
     countDevices();
   });
@@ -168,8 +170,21 @@ function accept(connection: DataConnection) {
   });
 }
 
+function taking(connection: DataConnection, open: boolean) {
+  const device = devices.get(connection);
+  if (!device?.studentId) return;
+  device.taking = open;
+  countDevices();
+}
+
+// A student on two devices counts once, and is taking a quiz if either is.
 function countDevices() {
-  live.update((state) => ({ ...state, connected: [...devices.values()].filter((device) => device.studentId).length }));
+  const students = new Map<string, boolean>();
+  for (const device of devices.values()) {
+    if (device.studentId) students.set(device.studentId, Boolean(students.get(device.studentId)) || device.taking);
+  }
+  here.set([...students].map(([studentId, open]) => ({ studentId, taking: open })));
+  live.update((state) => ({ ...state, connected: students.size }));
 }
 
 function shutDown() {
@@ -177,24 +192,24 @@ function shutDown() {
   devices.clear();
   waiting.clear();
   knocks.set([]);
+  here.set([]);
   peer?.destroy();
   peer = null;
 }
 
-export async function goLive(classId: string) {
-  const classRoom = findClass(get(account), classId);
-  if (!classRoom) return;
+export async function startSession() {
+  const code = get(account).settings.sessionCode;
   shutDown();
-  lastCode = classRoom.classCode;
-  live.set({ classId, status: "starting", connected: 0 });
+  lastCode = code;
+  live.set({ status: "starting", connected: 0 });
   try {
-    sessionStorage.setItem(liveKey, classId);
+    sessionStorage.setItem(liveKey, "on");
   } catch {
     // Only lets a reload pick up where it was.
   }
-  const opening = await createPeer(classPrefix + classRoom.classCode);
-  // The teacher may have switched classes, or stopped, while this was opening.
-  if (get(live).classId !== classId) return opening.destroy();
+  const opening = await createPeer(sessionPrefix + code);
+  // The teacher may have stopped, or changed the code, while this was opening.
+  if (get(live).status === "off" || lastCode !== code) return opening.destroy();
   peer = opening;
   opening.on("open", () => live.update((state) => ({ ...state, status: "open" })));
   opening.on("connection", accept);
@@ -206,9 +221,9 @@ export async function goLive(classId: string) {
   opening.on("disconnected", () => live.update((state) => (state.status === "open" ? { ...state, status: "trouble" } : state)));
 }
 
-export function stopLive() {
+export function stopSession() {
   shutDown();
-  live.set({ classId: null, status: "off", connected: 0 });
+  live.set({ status: "off", connected: 0 });
   try {
     sessionStorage.removeItem(liveKey);
   } catch {
@@ -216,26 +231,23 @@ export function stopLive() {
   }
 }
 
-// After a reload, the class that was live stays live.
-export function resumeLive() {
-  let classId = "";
+// After a reload, a session that was running carries on.
+export function resumeSession() {
+  let running = "";
   try {
-    classId = sessionStorage.getItem(liveKey) ?? "";
+    running = sessionStorage.getItem(liveKey) ?? "";
   } catch {
     return;
   }
-  if (classId && !get(live).classId) goLive(classId);
+  if (running && get(live).status === "off") startSession();
 }
 
 // Whenever anything changes on the teacher's side (a release, an edited
-// quiz, a new path), everyone connected sees it straight away. A class that
-// is deleted, or whose code changes, stops or moves its address.
+// quiz, a new path), everyone connected sees it straight away. A new session
+// code moves the session to it.
 let lastCode = "";
 account.subscribe((data) => {
-  const state = get(live);
-  if (!state.classId) return;
-  const classRoom = findClass(data, state.classId);
-  if (!classRoom) return stopLive();
-  if (classRoom.classCode !== lastCode) return void goLive(classRoom.id);
+  if (get(live).status === "off") return;
+  if (data.settings.sessionCode !== lastCode) return void startSession();
   for (const [connection, device] of devices) if (device.studentId) welcome(connection, device.studentId);
 });

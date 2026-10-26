@@ -6,7 +6,7 @@
   import AssignDialog from "$lib/AssignDialog.svelte";
   import { shadeClass } from "$lib/shades";
   import { assignmentSummary, sendToStepSummary } from "$lib/assignments";
-  import { account, findPath, findQuiz } from "$lib/account";
+  import { account, classNameOf, findPath, findQuiz, newStudentsId } from "$lib/account";
   import { deletePath as removePath } from "$lib/library";
   import { enroll, moveToStep, release } from "$lib/progress";
   import { downloadPathPdf } from "$lib/downloads";
@@ -25,7 +25,7 @@
     // Only a convenience.
   }
   $: if (classFilter && !$account.classes.some((classRoom) => classRoom.id === classFilter)) classFilter = "";
-  $: className = (classId: string) => $account.classes.find((classRoom) => classRoom.id === classId)?.name ?? "";
+  $: className = (classId: string) => classNameOf($account, classId);
 
   $: path = findPath($account, $page.params.pathId);
   $: students = $account.students
@@ -51,7 +51,7 @@
   $: waitingCount = waiting.length;
   $: completed = data.enrollments.filter((enrollment) => enrollment.status === "completed");
   $: studentsAt = (stepId: string) => activeEnrollments.filter((enrollment) => enrollment.stepId === stepId);
-  $: studentHref = (enrollment: Enrollment) => `/teacher/classes/${enrollment.classId}/students/${enrollment.studentId}`;
+  $: studentHref = (enrollment: Enrollment) => `/teacher/classes/${enrollment.classId || newStudentsId}/students/${enrollment.studentId}`;
 
   // Says exactly what goes and what stays before anything is removed.
   function deleteWarning() {

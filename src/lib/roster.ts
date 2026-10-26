@@ -1,19 +1,10 @@
-import { change, loginName, newId, now } from "$lib/account";
-import type { Account, Enrollment, Student } from "$lib/types";
+import { change, freshSessionCode, loginName, newId, now } from "$lib/account";
+import type { Account, Enrollment, JoiningRule, Student } from "$lib/types";
 
-// A class code is the address students reach a live class at, so it has to
-// be six digits nobody else in this Account is using.
-function freshClassCode(data: Account): string {
-  let code = "";
-  do code = String(Math.floor(100000 + Math.random() * 900000));
-  while (data.classes.some((classRoom) => classRoom.classCode === code));
-  return code;
-}
-
-export function createClass(name: string, signupMode: "open" | "closed", studentNames: string[]): string {
+export function createClass(name: string, studentNames: string[]): string {
   return change((data) => {
     const id = newId();
-    data.classes.push({ id, name: name.trim(), classCode: freshClassCode(data), signupMode, createdAt: now() });
+    data.classes.push({ id, name: name.trim(), createdAt: now() });
     for (const studentName of studentNames) data.students.push(newStudent(id, studentName));
     return id;
   });
@@ -26,19 +17,17 @@ export function renameClass(classId: string, name: string) {
   });
 }
 
-export function setSignupMode(classId: string, signupMode: "open" | "closed") {
+// A new code turns away anyone using the old one.
+export function newSessionCode() {
   change((data) => {
-    const classRoom = data.classes.find((held) => held.id === classId);
-    if (classRoom) classRoom.signupMode = signupMode;
+    let code = data.settings.sessionCode;
+    while (code === data.settings.sessionCode) code = freshSessionCode();
+    data.settings.sessionCode = code;
   });
 }
 
-// A new code turns away anyone using the old one.
-export function newClassCode(classId: string) {
-  change((data) => {
-    const classRoom = data.classes.find((held) => held.id === classId);
-    if (classRoom) classRoom.classCode = freshClassCode(data);
-  });
+export function setJoiningRule(rule: JoiningRule) {
+  change((data) => (data.settings.joiningRule = rule));
 }
 
 // Deleting a class takes its students and everything they did with it. Quizzes
@@ -75,6 +64,25 @@ export function addStudents(classId: string, names: string[]): Student[] {
     const added = names.map((name) => newStudent(classId, name));
     data.students.push(...added);
     return added;
+  });
+}
+
+// Move students into a class, or back to New students with "". Anyone whose
+// name is already on that list stays put, so a class never has two of one name.
+export function moveToClass(studentIds: string[], classId: string): { moved: number; clashes: string[] } {
+  return change((data) => {
+    const clashes: string[] = [];
+    let moved = 0;
+    for (const student of data.students.filter((held) => studentIds.includes(held.id))) {
+      if (student.classId === classId) continue;
+      const clash = data.students.some((held) => held.classId === classId && held.loginName === student.loginName);
+      if (clash) clashes.push(student.name);
+      else {
+        student.classId = classId;
+        moved++;
+      }
+    }
+    return { moved, clashes };
   });
 }
 

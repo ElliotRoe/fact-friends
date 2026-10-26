@@ -12,7 +12,7 @@ export type ServerTry = {
   host: string;
   /** Asking it for a spare address: 'ok', 'filtered' (something else answered), or the error. */
   answer: 'ok' | 'filtered' | string;
-  /** Opening the live connection a live class needs: 'ok', or the error. Not tried when it didn't answer. */
+  /** Opening the live connection a session needs: 'ok', or the error. Not tried when it didn't answer. */
   live?: 'ok' | string;
 };
 
@@ -47,7 +47,7 @@ export function judge(f: Findings): Verdict {
       return {
         level: 'bad',
         code: 'LIVE-BLOCKED',
-        headline: 'The matchmaking server answers, but the network stops the live connection a live class needs.',
+        headline: 'The matchmaking server answers, but the network stops the live connection a session needs.',
         advice: 'Ask your school’s IT team to allow WebSocket (wss) connections to peer.factfriends.com on port 443.',
       };
     if (f.servers.some((s) => s.answer === 'filtered'))
@@ -60,7 +60,7 @@ export function judge(f: Findings): Verdict {
     return {
       level: 'bad',
       code: 'SERVER-BLOCKED',
-      headline: 'This network can’t reach the matchmaking server, so students can’t join a live class.',
+      headline: 'This network can’t reach the matchmaking server, so students can’t join a session.',
       advice: 'Ask your school’s IT team to allow peer.factfriends.com, including WebSocket (wss) connections on port 443.',
     };
   }
@@ -68,18 +68,18 @@ export function judge(f: Findings): Verdict {
     return {
       level: 'partial',
       code: 'NO-RELAY',
-      headline: 'Live classes will work, but this computer couldn’t get logins for the relay.',
+      headline: 'Sessions will work, but this computer couldn’t get logins for the relay.',
       advice: 'Students on the same network usually still connect. If some can’t, reload and check again, then send us the report.',
     };
   if (f.routes.relay === 0)
     return {
       level: 'partial',
       code: 'RELAY-BLOCKED',
-      headline: 'Live classes will work, but the network blocks the relay.',
+      headline: 'Sessions will work, but the network blocks the relay.',
       advice:
         'Students usually still connect directly. If some can’t, ask your IT team to allow turn.teacher.dev (UDP 3478 and TCP 80) and turn.cloudflare.com (TCP 443).',
     };
-  return { level: 'good', code: 'OK', headline: 'Live classes will work here. Students can join.', advice: '' };
+  return { level: 'good', code: 'OK', headline: 'Sessions will work here. Students can join.', advice: '' };
 }
 
 const describe = (counts: Record<string, number>) =>

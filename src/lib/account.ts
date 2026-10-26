@@ -15,13 +15,17 @@ export function now(): string {
   return new Date().toISOString();
 }
 
+export function freshSessionCode(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
 // A brand-new teacher starts with the ready-made paths and their quizzes
 // already in their library.
 export function blankAccount(): Account {
   const { quizzes, paths } = starterLibrary();
   return {
     version: 1,
-    settings: { allowIncompleteAnswers: false, setupDone: false, lastBackupAt: null },
+    settings: { allowIncompleteAnswers: false, setupDone: false, lastBackupAt: null, sessionCode: freshSessionCode(), joiningRule: "ask" },
     classes: [],
     students: [],
     quizzes,
@@ -31,10 +35,25 @@ export function blankAccount(): Account {
   };
 }
 
+// Saved data from before sessions had each class live on its own code, with
+// its own sign-up rule. The first class's code becomes the session code, so
+// links already handed out for it keep working. See docs/adr/0006.
+type OlderClass = { classCode?: string; signupMode?: "open" | "closed" };
+
+export function upgradeAccount(saved: Partial<Account>): Account {
+  const blank = blankAccount();
+  const next = { ...blank, ...saved, settings: { ...blank.settings, ...saved.settings } } as Account;
+  const first = (saved.classes?.[0] ?? {}) as OlderClass;
+  if (!saved.settings?.sessionCode && first.classCode) next.settings.sessionCode = first.classCode;
+  if (!saved.settings?.joiningRule && first.signupMode) next.settings.joiningRule = first.signupMode === "closed" ? "class-lists" : "ask";
+  next.classes = next.classes.map(({ id, name, createdAt }) => ({ id, name, createdAt }));
+  return next;
+}
+
 function load(): Account {
   try {
     const saved = localStorage.getItem(storageKey);
-    if (saved) return { ...blankAccount(), ...JSON.parse(saved) };
+    if (saved) return upgradeAccount(JSON.parse(saved));
   } catch {
     // Storage blocked or unreadable: start empty rather than not at all.
   }
@@ -92,6 +111,14 @@ export function findQuiz(data: Account, id: string | undefined): Quiz | undefine
 
 export function findPath(data: Account, id: string | undefined): LearningPath | undefined {
   return data.paths.find((path) => path.id === id);
+}
+
+// Students not yet in a class have classId "", and pages reach them at this
+// address in place of a class id.
+export const newStudentsId = "new-students";
+
+export function classNameOf(data: Account, classId: string): string {
+  return classId ? (findClass(data, classId)?.name ?? "") : "New students";
 }
 
 export function studentsIn(data: Account, classId: string): Student[] {

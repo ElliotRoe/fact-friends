@@ -1,64 +1,43 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { account, findClass } from "$lib/account";
+  import { account, newStudentsId, studentsIn } from "$lib/account";
   import Icon from "$lib/Icon.svelte";
   import { backupIsDue, downloadBackup } from "$lib/backup";
-  import ConnectionStatus from "$lib/connection/ConnectionStatus.svelte";
   import Knocks from "$lib/live/Knocks.svelte";
-  import { live, resumeLive } from "$lib/live/host";
+  import StatusBox from "$lib/live/StatusBox.svelte";
+  import { live, resumeSession } from "$lib/live/host";
   import { onMount } from "svelte";
 
   let { children } = $props();
 
-  // The class the dropdown shows: the one being looked at, or else the last
-  // one opened, so Quizzes and Learning paths still know where "back" is.
-  const lastClassKey = "fact-friends.lastClass";
-  let remembered = $state(readLastClass());
-  function readLastClass() {
-    try {
-      return localStorage.getItem(lastClassKey) ?? "";
-    } catch {
-      return "";
-    }
-  }
+  // The class last opened, so the learning path page can start filtered to it.
   $effect(() => {
     const viewing = page.params.id;
-    if (!viewing) return;
-    remembered = viewing;
+    if (!viewing || viewing === newStudentsId) return;
     try {
-      localStorage.setItem(lastClassKey, viewing);
+      localStorage.setItem("fact-friends.lastClass", viewing);
     } catch {
       // Only a convenience.
     }
   });
 
-  const current = $derived(findClass($account, page.params.id ?? remembered) ?? $account.classes[0]);
   const path = $derived(page.url.pathname);
-  let menuOpen = $state(false);
+  const newStudents = $derived(studentsIn($account, "").length);
+  let classesOpen = $state(true);
   let showingHelp = $state(false);
 
-  // A class left live before a reload carries on.
-  onMount(resumeLive);
+  // A session left running before a reload carries on.
+  onMount(resumeSession);
 
-  // Students' quizzes come to this tab while a class is live, so closing it asks first.
+  // Students' quizzes come to this tab during a session, so closing it asks first.
   function askBeforeLeaving(event: BeforeUnloadEvent) {
-    if (!$live.classId) return;
+    if ($live.status === "off") return;
     event.preventDefault();
     event.returnValue = "";
   }
 
-  function closeMenuOutside(node: HTMLElement) {
-    const handleClick = (event: MouseEvent) => {
-      if (menuOpen && !node.contains(event.target as Node)) menuOpen = false;
-    };
-    document.addEventListener("click", handleClick);
-    return { destroy: () => document.removeEventListener("click", handleClick) };
-  }
-
   function closeWithEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
-    menuOpen = false;
-    showingHelp = false;
+    if (event.key === "Escape") showingHelp = false;
   }
 </script>
 
@@ -67,37 +46,30 @@
 <div class="class-workspace">
   <aside class="class-sidebar">
     <a class="workspace-brand" href="/teacher"><span class="brand-mark">+</span> Fact Friends</a>
-    <div class="class-picker" use:closeMenuOutside>
-      <button class="class-switcher" type="button" aria-haspopup="menu" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}>
-        <span>{current?.name[0] ?? "+"}</span>
-        <div><strong>{current?.name ?? "No classes yet"}</strong><small>{current ? `Class code ${current.classCode}` : "Make your first class"}</small></div>
-        <Icon name="chevron-down" size={16} />
-      </button>
-      {#if menuOpen}
-        <div class="class-picker-menu" role="menu">
-          {#each $account.classes as classRoom (classRoom.id)}
-            <a role="menuitem" href={`/teacher/classes/${classRoom.id}`} class:active={classRoom.id === current?.id} onclick={() => (menuOpen = false)}>
-              <span>{classRoom.name[0]}</span>{classRoom.name}
-            </a>
-          {/each}
-          <a role="menuitem" class="class-picker-new" href="/teacher/classes/new" onclick={() => (menuOpen = false)}><Icon name="plus" size={15} /> New class</a>
-        </div>
-      {/if}
-    </div>
+    <StatusBox />
     <nav aria-label="Teacher pages">
-      {#if current}
-        <a class:active={path.startsWith(`/teacher/classes/${current.id}`)} href={`/teacher/classes/${current.id}`}><span><Icon name="users" size={17} /></span> Roster</a>
+      <a class:active={path === "/teacher"} href="/teacher"><span><Icon name="house" size={17} /></span> Home</a>
+      <button class="nav-toggle" type="button" aria-expanded={classesOpen} onclick={() => (classesOpen = !classesOpen)}>
+        <span><Icon name="users" size={17} /></span> Classes <i class="nav-chevron"><Icon name="chevron-down" size={15} /></i>
+      </button>
+      {#if classesOpen}
+        <div class="nav-sub">
+          {#each $account.classes as classRoom (classRoom.id)}
+            <a class:active={path.startsWith(`/teacher/classes/${classRoom.id}`)} href={`/teacher/classes/${classRoom.id}`}>{classRoom.name}</a>
+          {/each}
+          {#if newStudents || path.startsWith(`/teacher/classes/${newStudentsId}`)}
+            <a class:active={path.startsWith(`/teacher/classes/${newStudentsId}`)} href={`/teacher/classes/${newStudentsId}`}>New students <b class="nav-count">{newStudents}</b></a>
+          {/if}
+          <a class="nav-add" href="/teacher/classes/new"><Icon name="plus" size={14} /> New class</a>
+        </div>
       {/if}
       <a class:active={path.startsWith("/teacher/paths")} href="/teacher/paths"><span><Icon name="route" size={17} /></span> Learning paths</a>
       <a class:active={path.startsWith("/teacher/quizzes")} href="/teacher/quizzes"><span><Icon name="clipboard-list" size={17} /></span> Quizzes</a>
     </nav>
-    <div class="sidebar-bottom">
-    <ConnectionStatus />
     <nav class="sidebar-foot" aria-label="Settings and help">
       <a class:active={path.startsWith("/teacher/settings")} href="/teacher/settings"><span><Icon name="settings" size={17} /></span> Settings</a>
       <button class="sidebar-help" type="button" aria-label="Help" aria-haspopup="dialog" onclick={() => (showingHelp = true)}><Icon name="circle-question-mark" size={22} /></button>
     </nav>
-    </div>
   </aside>
   <main class="workspace-content">
     {#if backupIsDue($account)}

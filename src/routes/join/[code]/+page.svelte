@@ -7,43 +7,52 @@
   import QuizResults from "$lib/QuizResults.svelte";
   import { shadeClass } from "$lib/shades";
   import { formatTimeLimit } from "$lib/timeLimit";
+  import Mascot from "$lib/mascots/Mascot.svelte";
   import { markAnswers, missedQuestions } from "$lib/marking";
   import type { FinishedQuiz, Outcome } from "$lib/progress";
   import type { ToStudent, Work } from "$lib/live/messages";
   import {
-    connectToClass,
+    connectToSession,
     forgetIdentity,
     holdResult,
     letGo,
     rememberIdentity,
     rememberedIdentity,
     waitingResults,
-    type ClassLink,
+    type SessionLink,
     type LinkStatus,
   } from "$lib/live/student";
 
-  // A student in a live class. Their device talks straight to the teacher's
-  // computer, which holds the roster and everyone's progress. See docs/adr/0003.
-  const classCode = page.params.code ?? "";
+  // A student in a session. Their device talks straight to the teacher's
+  // computer, which holds the class lists and everyone's progress. See
+  // docs/adr/0003 and docs/adr/0006.
+  const sessionCode = page.params.code ?? "";
 
   let status = $state<LinkStatus>("connecting");
-  let link: ClassLink | null = null;
+  let link: SessionLink | null = null;
 
   // Who this is, once the teacher's computer has said so.
   let me = $state<Extract<ToStudent, { type: "welcome" }> | null>(null);
-  let name = $state(rememberedIdentity(classCode)?.name ?? "");
+  let name = $state(rememberedIdentity(sessionCode)?.name ?? "");
   let remember = $state(true);
   let askedToJoin = $state(false);
   let askingTeacher = $state(false);
   let turnedAway = $state("");
+  // The name is on more than one class list, so the student picks theirs.
+  let classChoices = $state<{ studentId: string; className: string }[]>([]);
 
   // The quiz being sat, and then its results.
   let sitting = $state<Work | null>(null);
   let finished = $state<{ result: FinishedQuiz; work: Work; timedOut: boolean; outcome: Outcome | null } | null>(null);
 
-  function sayHello() {
-    const known = rememberedIdentity(classCode);
-    link?.send({ type: "hello", name: known?.name ?? name, studentId: known?.studentId });
+  function sayHello(studentId?: string) {
+    const known = rememberedIdentity(sessionCode);
+    link?.send({ type: "hello", name: known?.name ?? name, studentId: studentId ?? known?.studentId });
+  }
+
+  function pickClass(studentId: string) {
+    classChoices = [];
+    sayHello(studentId);
   }
 
   function onMessage(message: ToStudent) {
@@ -51,9 +60,12 @@
       me = message;
       askingTeacher = false;
       turnedAway = "";
-      rememberIdentity({ classCode, studentId: message.studentId, name: message.studentName }, remember);
+      classChoices = [];
+      rememberIdentity({ sessionCode, studentId: message.studentId, name: message.studentName }, remember);
     } else if (message.type === "asking-teacher") {
       askingTeacher = true;
+    } else if (message.type === "which-class") {
+      classChoices = message.choices;
     } else if (message.type === "turned-away") {
       askingTeacher = false;
       askedToJoin = false;
@@ -71,15 +83,21 @@
     if (next !== "connected") return;
     // Anything finished on this device while the teacher's computer was out
     // of reach goes first, whoever it belongs to.
-    const waiting = waitingResults(classCode);
+    const waiting = waitingResults(sessionCode);
     if (waiting.length) link?.send({ type: "results", results: waiting });
-    if (rememberedIdentity(classCode) || askedToJoin) sayHello();
+    if (rememberedIdentity(sessionCode) || askedToJoin) sayHello();
   }
 
   onMount(async () => {
-    link = await connectToClass(classCode, { onStatus, onMessage });
+    link = await connectToSession(sessionCode, { onStatus, onMessage });
   });
   onDestroy(() => link?.close());
+
+  // The teacher's board shows who is taking a quiz right now.
+  const myId = $derived(me?.studentId);
+  $effect(() => {
+    if (status === "connected" && myId) link?.send({ type: "quiz", taking: sitting !== null });
+  });
 
   function join(event: SubmitEvent) {
     event.preventDefault();
@@ -94,6 +112,7 @@
     me = null;
     name = "";
     askedToJoin = false;
+    classChoices = [];
   }
 
   function handIn(work: Work, handIn: { answers: string[]; secondsRemaining: number; timedOut: boolean }) {
@@ -111,8 +130,8 @@
       responses: marked.responses,
     };
     // Saved here first, so nothing is lost if the connection drops right now.
-    holdResult(classCode, result);
-    link?.send({ type: "results", results: waitingResults(classCode) });
+    holdResult(sessionCode, result);
+    link?.send({ type: "results", results: waitingResults(sessionCode) });
     // Until the teacher's computer answers, this step isn't open again.
     me = { ...me, work: me.work.map((item) => (item.pathId === work.pathId ? { ...item, released: false } : item)) };
     sitting = null;
@@ -127,7 +146,7 @@
     if (!done.outcome) {
       return status === "connected"
         ? "Sending your work to your teacher…"
-        : "Your work is saved on this device. It will reach your teacher next time this class is open here.";
+        : "Your work is saved on this device. It will reach your teacher next time you join their session here.";
     }
     if (done.outcome.finishedPath) return `You finished ${done.work.pathName}. Every step is done!`;
     if (done.outcome.leveledUp) return `Next quiz: ${done.outcome.nextQuizTitle}`;
@@ -141,9 +160,11 @@
 
   const activeWork = $derived(me?.work.filter((work) => work.status === "active") ?? []);
   const doneWork = $derived(me?.work.filter((work) => work.status === "completed") ?? []);
+  // Everything left to do is waiting for the teacher to release it.
+  const allWaiting = $derived(activeWork.length > 0 && activeWork.every((work) => !work.released));
 </script>
 
-<svelte:head><title>{me?.className ?? "Your class"} · Fact Friends</title></svelte:head>
+<svelte:head><title>{me?.studentName ?? "Join"} · Fact Friends</title></svelte:head>
 
 {#if sitting && me}
   {@const work = sitting}
@@ -184,8 +205,15 @@
       <header class="student-greeting">
         <p class="eyebrow">YOUR PRACTICE</p>
         <h1>Hello {me.studentName}</h1>
-        <p>{me.className}</p>
+        {#if me.className}<p>{me.className}</p>{/if}
       </header>
+
+      {#if allWaiting}
+        <section class="student-waiting" aria-live="polite">
+          <Mascot kind="divide" size={96} />
+          <div><h2>Waiting for your teacher</h2><p>Your next quiz opens when your teacher says go. Hang tight. This page will change by itself.</p></div>
+        </section>
+      {/if}
 
       <section aria-labelledby="for-you-title">
         <div class="student-section-heading"><h2 id="for-you-title">For you</h2><p>Practice your teacher lined up.</p></div>
@@ -233,15 +261,25 @@
       {#if askingTeacher}
         <div class="icon"><Icon name="smile" size={26} /></div>
         <h1 id="name-title">Asking your teacher…</h1>
-        <p class="intro">"{name}" isn't on the class list yet, so your teacher is checking. This page will move on by itself.</p>
-      {:else if status === "unreachable" && (askedToJoin || rememberedIdentity(classCode))}
+        <p class="intro">"{name}" isn't on a class list yet, so your teacher is checking. This page will move on by itself.</p>
+      {:else if classChoices.length}
+        <div class="icon"><Icon name="users" size={26} /></div>
+        <h1 id="name-title">Which class are you in?</h1>
+        <p class="intro">There's more than one "{name}". Pick your class.</p>
+        <div class="class-choices">
+          {#each classChoices as choice (choice.studentId)}
+            <button type="button" onclick={() => pickClass(choice.studentId)}>{choice.className} <span><Icon name="arrow-right" size={17} /></span></button>
+          {/each}
+        </div>
+        <p class="help">Not you? <button type="button" class="text-link" onclick={notMe}>Type a different name</button></p>
+      {:else if status === "unreachable" && (askedToJoin || rememberedIdentity(sessionCode))}
         <div class="icon"><Icon name="wifi-off" size={26} /></div>
-        <h1 id="name-title">Your class isn't open right now</h1>
-        <p class="intro">We can't reach your teacher's computer. Check the class code is <b>{classCode}</b>, and that your teacher has the class open. This page keeps trying.</p>
+        <h1 id="name-title">Your teacher's session isn't open right now</h1>
+        <p class="intro">We can't reach your teacher's computer. Check the code is <b>{sessionCode}</b>, and that your teacher has started the session. This page keeps trying.</p>
         <p class="help">Wrong class? <a href="/">Enter a different code</a></p>
       {:else}
         <div class="icon"><Icon name="smile" size={26} /></div>
-        <p class="eyebrow">CLASS {classCode}</p>
+        <p class="eyebrow">CODE {sessionCode}</p>
         <h1 id="name-title">What's your name?</h1>
         <p class="intro">Enter your first and last name to join your class.</p>
         <form onsubmit={join}>
@@ -252,7 +290,7 @@
             <span>Remember me on this device</span>
           </label>
           {#if turnedAway}<p class="message error" role="alert">{turnedAway}</p>{/if}
-          {#if status === "unreachable"}<p class="message error" role="status">We can't reach this class right now. Check the code, and that your teacher has the class open.</p>{/if}
+          {#if status === "unreachable"}<p class="message error" role="status">We can't reach your teacher right now. Check the code, and that your teacher has started the session.</p>{/if}
           <button type="submit" disabled={!name.trim() || (askedToJoin && !turnedAway)}>{askedToJoin && !turnedAway ? "Joining..." : "Join class"} <span><Icon name="arrow-right" size={17} /></span></button>
         </form>
         <p class="help">Wrong class? <a href="/">Enter a different code</a></p>

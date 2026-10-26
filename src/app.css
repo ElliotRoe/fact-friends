@@ -1641,18 +1641,32 @@ main.landing-page::before, main.landing-page::after { display: none; }
 }
 
 /* Teacher workspace: the class dropdown at the top of the sidebar. */
-.class-picker { position: relative; margin: 30px 0 18px; }
-.class-picker .class-switcher { width: 100%; margin: 0; border-color: #e8e2ef; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.class-picker .class-switcher:hover { border-color: #cfc3ee; background: #f7f4ff; transform: none; }
-.class-picker-menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; left: 0; display: grid; gap: 2px; max-height: 60vh; padding: 6px; overflow-y: auto; border: 1px solid #e5dfeb; border-radius: 10px; background: #fffdfa; box-shadow: 0 12px 30px rgba(38, 35, 58, .12); }
-.class-picker-menu a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #3c3852; font-size: .88rem; font-weight: 800; text-decoration: none; }
-.class-picker-menu a span { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 6px; background: #eee9ff; color: #6748d1; font-family: Fraunces, Georgia, serif; }
-.class-picker-menu a:hover, .class-picker-menu a.active { background: #f1edff; color: #4d399b; }
-.class-picker-menu .class-picker-new { border-top: 1px solid #efe9f5; border-radius: 0 0 8px 8px; color: #6748d1; }
 .sidebar-foot { display: flex !important; align-items: center; justify-content: space-between; margin-top: auto; }
 .sidebar-foot a { flex: 1; }
 .sidebar-foot .sidebar-help { margin: 0; }
-@media (max-width: 760px) { .class-picker { margin: 14px 0 0; }.sidebar-foot { margin-top: 0; } }
+/* The sidebar, in Happy Hallways' order: status box, Home, classes, library. */
+.class-sidebar > nav:first-of-type { margin-top: 4px; }
+.nav-toggle { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 11px 10px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: #625d72; font: inherit; font-size: .91rem; font-weight: 800; text-align: left; cursor: pointer; }
+.nav-toggle > span { width: 18px; color: #81799a; text-align: center; }
+.nav-toggle:hover { background: #f6f3fb; color: #4d399b; transform: none; }
+.nav-chevron { display: grid; margin-left: auto; color: #81799a; transition: transform .15s; }
+.nav-toggle[aria-expanded="false"] .nav-chevron { transform: rotate(-90deg); }
+.nav-sub { display: grid; gap: 1px; margin: 0 0 4px 28px; padding-left: 10px; border-left: 1px solid #ece6f3; }
+.class-sidebar .nav-sub a { padding: 8px 10px; font-size: .86rem; font-weight: 700; }
+.class-sidebar .nav-sub a.nav-add { color: #6748d1; }
+.nav-count { margin-left: auto; padding: 1px 7px; border-radius: 99px; background: #eee9ff; color: #5439bb; font-size: .72rem; }
+.status-box { display: grid; gap: 8px; margin: 24px 0 14px; padding: 12px 12px 10px; border: 1px solid #e8e2ef; border-radius: 12px; background: #faf8fd; }
+.status-box.running { border-color: #cde8d3; background: #f3fbf4; }
+.status-box-main { display: grid; gap: 5px; color: #26233a; text-decoration: none; }
+.status-box-main strong { display: flex; align-items: center; gap: 9px; font-size: .95rem; }
+.status-box-main:hover strong { color: #4d399b; }
+.status-line { display: flex; align-items: center; gap: 8px; color: #77728c; font-size: .8rem; font-weight: 700; }
+.status-line b { color: #3c3852; font-family: "DM Mono", monospace; letter-spacing: .06em; }
+.status-box-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; border-top: 1px solid #ece6f3; }
+.status-copy { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #6748d1; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.status-copy:hover { background: none; color: #4d399b; transform: none; }
+.status-trouble { color: #b2362f; font-size: .8rem; font-weight: 800; }
+@media (max-width: 760px) { .status-box { margin: 14px 0 0; }.sidebar-foot { margin-top: 0; }.class-sidebar .nav-sub { display: contents; }.nav-toggle { display: none; } }
 .settings-page .student-accommodations { margin-bottom: 28px; }
 .settings-page .accommodation-row + .accommodation-row { margin-top: 10px; }
 .settings-file-button { position: relative; display: inline-flex; padding: 10px 13px; overflow: hidden; }
@@ -1668,29 +1682,15 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .live-lost { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; border-color: #f0d9b5; background: #fff7ea; color: #6d4b16; }
 .start-quiz { width: 100%; border: 0; box-shadow: none; cursor: pointer; font-family: inherit; }
 
-/* The live class and network light at the bottom of the sidebar. */
-.connection-status { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 10px; border: 1px solid #e8e2ef; border-radius: 10px; background: #faf8fd; box-shadow: none; color: #625d72; font-size: .8rem; font-weight: 800; text-align: left; cursor: pointer; }
-.connection-status:hover { background: #f1edff; color: #4d399b; transform: none; }
-.connection-label { display: grid; min-width: 0; }
-.connection-label strong, .connection-label small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.connection-label strong { font-size: .8rem; }
-.connection-label small { color: #81799a; font-size: .7rem; font-weight: 700; }
+/* Status lights, and the network check in Settings. */
 .light { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #cfc8da; }
 .light.good { background: #3f9a52; box-shadow: 0 0 0 3px #dff1e2; }
 .light.partial { background: #d99a2b; box-shadow: 0 0 0 3px #fbecd0; }
 .light.bad { background: #c8423a; box-shadow: 0 0 0 3px #f8dcd9; }
 .light.checking { animation: light-pulse 1.2s ease-in-out infinite; }
 @keyframes light-pulse { 50% { opacity: .35; } }
-.connection-dialog { width: min(34rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 16px; background: #fffdfa; color: #26233a; box-shadow: 0 24px 60px rgba(38, 35, 58, .25); }
-.connection-dialog::backdrop { background: rgba(38, 35, 58, .45); }
-.connection-body { display: grid; gap: 12px; padding: 20px 22px 22px; }
-.connection-body header { display: flex; align-items: center; justify-content: space-between; }
-.connection-body h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }
-.connection-body h3 { margin: 6px 0 0; font-size: .95rem; }
+.connection-body { display: grid; gap: 12px; }
 .connection-body p { margin: 0; color: #625d72; line-height: 1.5; }
-.connection-close { display: grid; width: 32px; height: 32px; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: #77728c; }
-.connection-live { display: grid; gap: 10px; padding: 14px; border: 1px solid #e8e2ef; border-radius: 12px; background: #faf8fd; }
-.connection-live .ghost-btn { justify-self: start; padding: 8px 12px; }
 .connection-headline { display: flex; align-items: center; gap: 9px; color: #26233a !important; font-weight: 800; }
 .connection-steps { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .connection-steps li { display: flex; gap: 10px; align-items: flex-start; }
@@ -1706,7 +1706,11 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .connection-again { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; }
 @media (prefers-reduced-motion: reduce) { .light.checking { animation: none; } }
 
-/* Someone whose name isn't on the roster, waiting for the teacher. */
+/* Moving students between classes, and out of New students. */
+.move-select { width: auto; padding: 6px 8px; border: 1px solid #e0dbe8; border-radius: 8px; background: #fff; color: #625d72; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.row-move { margin-left: auto; }
+
+/* Someone whose name isn't on any class list, waiting for the teacher. */
 .knock-stack { position: fixed; z-index: 60; right: 20px; bottom: 20px; display: grid; gap: 10px; width: min(380px, calc(100vw - 40px)); }
 .knock-card { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid #e0d6f5; border-radius: 14px; background: #fffdfa; box-shadow: 0 16px 40px rgba(38, 35, 58, .16); }
 .knock-card p { margin: 0; color: #3c3852; font-size: .9rem; line-height: 1.45; }
@@ -1714,12 +1718,6 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .knock-actions select { flex: 1; min-width: 0; padding: 7px 8px; font-size: .8rem; }
 .knock-actions .ghost-btn, .knock-actions .primary-action { padding: 8px 11px; }
 
-/* The Go live switch on a class roster. */
-.go-live { display: inline-flex; align-items: center; gap: 8px; }
-.go-live.on { background: #3f9a52; box-shadow: 0 4px 0 #2d7a3e; }
-.go-live.on:hover { background: #378a49; }
-.sidebar-bottom { margin-top: auto; }
-.sidebar-bottom .sidebar-foot { margin-top: 0; }
 .text-link { display: inline; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #6748d1; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .text-link:hover { color: #4d399b; transform: none; background: none; }
 
@@ -1735,3 +1733,23 @@ main.landing-page::before, main.landing-page::after { display: none; }
 .network-result.partial { border-color: #f0d9b5; background: #fff7ea; }
 .network-result.bad { border-color: #f1cbc7; background: #fff3f2; }
 .network-advice { font-size: .85rem; }
+
+/* A student whose name is on two class lists picks theirs. */
+.class-choices { display: grid; gap: 10px; margin-top: 18px; }
+.class-choices button { justify-content: space-between; width: 100%; }
+
+/* A student whose next quiz is waiting for the teacher. */
+.student-waiting { display: flex; align-items: center; gap: 20px; margin: 0 0 28px; padding: 22px 24px; border: 1px solid #e5f4fb; border-radius: 18px; background: #f3fafd; }
+.student-waiting h2 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }
+.student-waiting p { margin: 0; color: #625d72; line-height: 1.5; }
+@media (max-width: 520px) { .student-waiting { flex-direction: column; text-align: center; } }
+
+/* The joining rule, in Settings. */
+.joining-rules { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
+.joining-rules legend { margin-bottom: 8px; color: #3c3852; font-size: .9rem; font-weight: 800; }
+.joining-rules label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #e8e2ef; border-radius: 12px; background: #fff; cursor: pointer; }
+.joining-rules label.chosen { border-color: #7456e8; background: #f7f4ff; }
+.joining-rules input { width: auto; margin-top: 3px; accent-color: #7456e8; }
+.joining-rules span { display: grid; gap: 2px; }
+.joining-rules small { color: #77728c; font-weight: 600; line-height: 1.4; }
+.network-check .connection-again { justify-self: start; width: auto; margin: 4px 0 0; }

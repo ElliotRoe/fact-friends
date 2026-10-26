@@ -60,19 +60,27 @@ const savedAt = new Date().toISOString();
 
 for (const teacher of teachers) {
   const teacherId = text(teacher.id);
-  const myClasses = classes.filter((row) => row.teacher === teacherId);
+  const myClasses = classes.filter((row) => row.teacher === teacherId).sort((a, b) => text(a.created).localeCompare(text(b.created)));
   const classIds = new Set(myClasses.map((row) => text(row.id)));
   const myStudents = students.filter((row) => classIds.has(text(row.class)));
   const studentIds = new Set(myStudents.map((row) => text(row.id)));
 
+  // Each class used to have its own code and sign-up rule. Now there is one
+  // session for the teacher (ADR 0006): it takes the first class's code, so
+  // links already handed out for that class keep working.
+  const firstClass = myClasses[0];
   const account: Account = {
     version: 1,
-    settings: { allowIncompleteAnswers: bool(teacher.allowIncompleteAnswers), setupDone: true, lastBackupAt: savedAt },
+    settings: {
+      allowIncompleteAnswers: bool(teacher.allowIncompleteAnswers),
+      setupDone: true,
+      lastBackupAt: savedAt,
+      sessionCode: firstClass ? text(firstClass.classCode).padStart(6, "0") : String(Math.floor(100000 + Math.random() * 900000)),
+      joiningRule: firstClass && json(firstClass.levelFormats).signupMode === "closed" ? "class-lists" : "ask",
+    },
     classes: myClasses.map((row): ClassRoom => ({
       id: text(row.id),
       name: text(row.name) || "Class",
-      classCode: text(row.classCode).padStart(6, "0"),
-      signupMode: json(row.levelFormats).signupMode === "closed" ? "closed" : "open",
       createdAt: isoDate(row.created),
     })),
     students: myStudents.map((row): Student => ({

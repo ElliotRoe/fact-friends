@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { account, blankAccount, change, now, replaceAccount } from "$lib/account";
+import { account, change, now, replaceAccount, upgradeAccount } from "$lib/account";
 import type { Account } from "$lib/types";
 
 // Everything lives in this browser, so a backup file is the only way to move
@@ -34,11 +34,12 @@ export function readBackup(text: string): { ok: true; account: Account } | { ok:
     return { ok: false, message: "This file isn't a Fact Friends backup." };
   }
   if (backup.version !== 1) return { ok: false, message: "This backup was made by a newer version of Fact Friends. Refresh the page and try again." };
-  const blank = blankAccount();
   const saved = backup.account;
   const lists = ["classes", "students", "quizzes", "paths", "enrollments", "attempts"] as const;
   if (lists.some((list) => !Array.isArray(saved[list]))) return { ok: false, message: "This backup is damaged and can't be restored." };
-  return { ok: true, account: { ...blank, ...saved, settings: { ...blank.settings, ...saved.settings, setupDone: true, lastBackupAt: backup.savedAt ?? null } } };
+  const restored = upgradeAccount(saved);
+  Object.assign(restored.settings, { setupDone: true, lastBackupAt: backup.savedAt ?? null });
+  return { ok: true, account: restored };
 }
 
 export function restoreBackup(restored: Account) {
