@@ -292,6 +292,92 @@ button span {
 .move-banner strong {
   color: #ffd66b;
 }
+.move-banner a {
+  margin-left: 6px;
+  color: #fffdfa;
+  font-weight: 800;
+  text-decoration: underline;
+}
+.keep-data {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+  margin-bottom: 34px;
+  padding: 26px 28px;
+  border: 2px solid #f2b84b;
+  border-radius: 18px;
+  background: #fff6df;
+}
+.keep-data h2 {
+  margin: 5px 0 10px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.6rem;
+}
+.keep-data-intro p:not(.eyebrow) {
+  margin: 0;
+  color: #4d4860;
+  line-height: 1.5;
+}
+.keep-data .eyebrow {
+  color: #a8650a;
+}
+.keep-data-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.keep-data-steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  color: #4d4860;
+  line-height: 1.45;
+}
+.keep-data-steps strong {
+  color: #26233a;
+}
+.step-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #26233a;
+  color: #fffdfa;
+  font-weight: 900;
+}
+.keep-data-steps li.done .step-number {
+  background: #2f9e62;
+}
+.keep-data-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 10px 0 0;
+  padding: 12px 18px;
+  background: #7456e8;
+  box-shadow: 0 5px 0 #5439bb;
+  color: white;
+}
+.keep-data-note {
+  margin: 10px 0 0;
+  color: #2f7a50;
+  font-size: 0.88rem;
+}
+.keep-data-note code {
+  font-family: "DM Mono", monospace;
+}
+@media (max-width: 800px) {
+  .keep-data {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+}
 .header-actions {
   display: flex;
   flex-wrap: wrap;

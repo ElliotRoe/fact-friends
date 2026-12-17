@@ -57,6 +57,7 @@ export async function downloadExport() {
     link.click();
     URL.revokeObjectURL(link.href);
     note("export", true, text.length);
+    return link.download;
   } catch (caught) {
     note("export", false, text.length, reason(caught));
     throw caught;

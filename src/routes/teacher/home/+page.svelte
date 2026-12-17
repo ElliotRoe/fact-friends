@@ -24,11 +24,13 @@
   }
 
   let exporting = false;
+  // The name of the file this visit downloaded, so the card can say where it went.
+  let exportedFile = "";
 
   async function exportData() {
     exporting = true;
     try {
-      await downloadExport();
+      exportedFile = await downloadExport();
     } catch (caught) {
       window.alert(caught instanceof Error ? caught.message : "We could not export your data.");
     } finally { exporting = false; }
@@ -80,6 +82,30 @@
   <a class="brand" href="/teacher/home"><span class="brand-mark">+</span><span>Fact Friends</span></a>
   <section class="teacher-dashboard" aria-labelledby="teacher-home-title">
     <header class="dashboard-header"><div><p class="eyebrow">TEACHER DESK</p><h1 id="teacher-home-title">Welcome, {data.teacher.name.split(" ")[0]}.</h1><p>Manage your classes and help learners practice math facts.</p></div><div class="header-actions"><button class="sign-out" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={14} /> {exporting ? "Exporting…" : "Export my data"}</button><button class="sign-out" type="button" on:click={signOut}>Sign out</button></div></header>
+    <section class="keep-data" aria-labelledby="keep-data-title">
+      <div class="keep-data-intro">
+        <p class="eyebrow">BEFORE JANUARY 10TH</p>
+        <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
+        <p>On January 10th, Fact Friends accounts will be deleted, along with the classes, quizzes and student progress in them. Fact Friends is moving to a new version that keeps everything on your own computer instead. Save a copy now so you can bring it with you.</p>
+      </div>
+      <ol class="keep-data-steps">
+        <li class:done={exportedFile}>
+          <span class="step-number">{#if exportedFile}<Icon name="check" size={16} />{:else}1{/if}</span>
+          <div><strong>Download your data.</strong>
+            <button class="keep-data-button" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={17} /> {exporting ? "Exporting…" : exportedFile ? "Download again" : "Export my data"}</button>
+            {#if exportedFile}<p class="keep-data-note">Saved <code>{exportedFile}</code>. It's usually in your Downloads folder.</p>{/if}
+          </div>
+        </li>
+        <li>
+          <span class="step-number">2</span>
+          <div><strong>Move the file somewhere safe.</strong> Open your Downloads folder and move the file somewhere you'll find it again, like your Documents folder. Don't rename or open it.</div>
+        </li>
+        <li>
+          <span class="step-number">3</span>
+          <div><strong>Keep it until you switch.</strong> When the new Fact Friends is ready, you'll open this file there to bring back your classes and students' progress.</div>
+        </li>
+      </ol>
+    </section>
     <section class="class-list" aria-label="Your classes">
       <div class="class-list-heading"><div><p class="eyebrow">YOUR CLASSES</p><h2>{data.classes.length === 1 ? "1 class" : `${data.classes.length} classes`}</h2></div><a class="button-link" href="/teacher/classes/new"><Icon name="plus" size={16} /> New class</a></div>
       {#if data.classes.length}
