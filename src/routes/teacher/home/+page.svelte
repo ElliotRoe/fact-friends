@@ -2,6 +2,7 @@
   export let data: { teacher: { name: string }; classes: { id: string; name: string; classCode: string; studentCount: number }[] };
   import { goto, invalidateAll } from "$app/navigation";
   import Icon from "$lib/Icon.svelte";
+  import HoverNote from "$lib/HoverNote.svelte";
   import { downloadExport } from "$lib/teacherBackup";
   type ClassCard = { id: string; name: string; classCode: string; studentCount: number };
   let displayedClass: { name: string; classCode: string } | null = null;
@@ -26,8 +27,6 @@
   let exporting = false;
   // The name of the file this visit downloaded, so the card can say where it went.
   let exportedFile = "";
-  // Touch screens can't hover, so a tap opens the "why" answer too.
-  let whyOpen = false;
 
   async function exportData() {
     exporting = true;
@@ -63,7 +62,6 @@
 
   function closeWithEscape(event: KeyboardEvent) {
     if (event.key === "Escape") {
-      whyOpen = false;
       displayedClass = null;
       openMenu = null;
     }
@@ -91,10 +89,14 @@
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
         <p>Fact Friends isn't going away, but it is changing. From January 10th, your classes and student progress live on your computer instead of our servers, so save a copy to bring with you.</p>
         <div class="keep-data-faq">
-          <span class="why" class:open={whyOpen}>
-            <button type="button" aria-describedby="why-answer" aria-expanded={whyOpen} on:focus={() => whyOpen = true} on:click={() => whyOpen = true} on:blur={() => whyOpen = false}><Icon name="circle-question-mark" size={15} /> Why are you doing this?</button>
-            <span id="why-answer" class="why-answer" role="tooltip">We're doing this to keep our commitment to building only local-first apps, which store teacher and student data only on their own devices. Fact Friends was built at an earlier stage of teacher.dev, before we made that commitment, so it's moving over now.</span>
-          </span>
+          <HoverNote id="why-answer" question="Why are you doing this?">We're doing this to keep our commitment to building only local-first apps, which store teacher and student data only on their own devices. Fact Friends was built at an earlier stage of teacher.dev, before we made that commitment, so it's moving over now.</HoverNote>
+          <HoverNote id="change-answer" question="What will change?">
+            <ul>
+              <li><strong>Students can only work while you have Fact Friends open</strong> on your computer, because their work goes straight to it.</li>
+              <li><strong>Homework isn't tracked.</strong> A single quiz goes out as a practice link that ends in a result PDF the student can show you.</li>
+              <li><strong>Your data is on one computer</strong>, so you'll want to save a backup now and then.</li>
+            </ul>
+          </HoverNote>
           <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
         </div>
       </div>
