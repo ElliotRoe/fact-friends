@@ -87,6 +87,7 @@
         <p class="eyebrow">BEFORE JANUARY 10TH</p>
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
         <p>On January 10th, Fact Friends accounts will be deleted, along with the classes, quizzes and student progress in them. Fact Friends is moving to a new version that keeps everything on your own computer instead. Save a copy now so you can bring it with you.</p>
+        <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
       </div>
       <ol class="keep-data-steps">
         <li class:done={exportedFile}>
