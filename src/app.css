@@ -287,7 +287,7 @@ button span {
   min-height: 100vh;
 }
 .banner-page > main {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
 }
 .move-banner {

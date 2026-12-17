@@ -89,7 +89,7 @@
       <div class="keep-data-intro">
         <p class="eyebrow">BEFORE JANUARY 10TH</p>
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
-        <p>On January 10th, Fact Friends accounts will be deleted, along with the classes, quizzes and student progress in them. Fact Friends is moving to a new version that keeps everything on your own computer instead. Save a copy now so you can bring it with you.</p>
+        <p>Fact Friends isn't going away and will work the same. From January 10th, your data lives on your computer instead of our servers, so save a copy to bring with you.</p>
         <div class="keep-data-faq">
           <span class="why" class:open={whyOpen}>
             <button type="button" aria-describedby="why-answer" aria-expanded={whyOpen} on:focus={() => whyOpen = true} on:click={() => whyOpen = true} on:blur={() => whyOpen = false}><Icon name="circle-question-mark" size={15} /> Why are you doing this?</button>
@@ -112,7 +112,7 @@
         </li>
         <li>
           <span class="step-number">3</span>
-          <div><strong>Keep it until you switch.</strong> When the new Fact Friends is ready, you'll open this file there to bring back your classes and students' progress.</div>
+          <div><strong>Keep it until you switch.</strong> When the new version is ready, you'll open this file in it, and everything will be there as you left it.</div>
         </li>
       </ol>
     </section>
