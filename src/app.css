@@ -331,9 +331,57 @@ button span {
   color: #4d4860;
   line-height: 1.5;
 }
-.keep-data-intro p.keep-data-help {
+.keep-data-faq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
   margin-top: 14px;
+}
+.keep-data-intro p.keep-data-help {
   font-weight: 700;
+}
+.why {
+  position: relative;
+}
+.why button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #5439bb;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.why button:hover {
+  transform: none;
+}
+.why-answer {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 10px);
+  left: 0;
+  display: none;
+  width: min(340px, 80vw);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #26233a;
+  color: #fffdfa;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: 0 10px 28px rgba(38, 35, 58, 0.22);
+}
+.why:hover .why-answer,
+.why.open .why-answer {
+  display: block;
 }
 .keep-data-help a {
   color: #5439bb;

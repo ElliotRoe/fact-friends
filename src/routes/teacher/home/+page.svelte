@@ -26,6 +26,8 @@
   let exporting = false;
   // The name of the file this visit downloaded, so the card can say where it went.
   let exportedFile = "";
+  // Touch screens can't hover, so a tap opens the "why" answer too.
+  let whyOpen = false;
 
   async function exportData() {
     exporting = true;
@@ -61,6 +63,7 @@
 
   function closeWithEscape(event: KeyboardEvent) {
     if (event.key === "Escape") {
+      whyOpen = false;
       displayedClass = null;
       openMenu = null;
     }
@@ -87,7 +90,13 @@
         <p class="eyebrow">BEFORE JANUARY 10TH</p>
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
         <p>On January 10th, Fact Friends accounts will be deleted, along with the classes, quizzes and student progress in them. Fact Friends is moving to a new version that keeps everything on your own computer instead. Save a copy now so you can bring it with you.</p>
-        <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
+        <div class="keep-data-faq">
+          <span class="why" class:open={whyOpen}>
+            <button type="button" aria-describedby="why-answer" aria-expanded={whyOpen} on:focus={() => whyOpen = true} on:click={() => whyOpen = true} on:blur={() => whyOpen = false}><Icon name="circle-question-mark" size={15} /> Why are you doing this?</button>
+            <span id="why-answer" class="why-answer" role="tooltip">We're doing this to keep our commitment to building only local-first apps, which store teacher and student data only on their own devices. Fact Friends was built at an earlier stage of teacher.dev, before we made that commitment, so it's moving over now.</span>
+          </span>
+          <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
+        </div>
       </div>
       <ol class="keep-data-steps">
         <li class:done={exportedFile}>
