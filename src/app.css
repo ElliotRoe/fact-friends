@@ -279,6 +279,16 @@ button span {
   transform: none;
   border-color: #7456e8;
 }
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.header-actions .sign-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .welcome-panel {
   display: flex;
   align-items: center;
@@ -455,7 +465,8 @@ button span {
   .dashboard-header {
     display: grid;
   }
-  .sign-out {
+  .sign-out,
+  .header-actions {
     justify-self: start;
   }
   .welcome-panel {

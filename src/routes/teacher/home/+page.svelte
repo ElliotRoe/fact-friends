@@ -2,6 +2,7 @@
   export let data: { teacher: { name: string }; classes: { id: string; name: string; classCode: string; studentCount: number }[] };
   import { goto, invalidateAll } from "$app/navigation";
   import Icon from "$lib/Icon.svelte";
+  import { downloadExport } from "$lib/teacherBackup";
   type ClassCard = { id: string; name: string; classCode: string; studentCount: number };
   let displayedClass: { name: string; classCode: string } | null = null;
   let openMenu: string | null = null;
@@ -20,6 +21,17 @@
     } catch (caught) {
       window.alert(caught instanceof Error ? caught.message : "We could not delete this class.");
     } finally { deletingId = null; }
+  }
+
+  let exporting = false;
+
+  async function exportData() {
+    exporting = true;
+    try {
+      await downloadExport();
+    } catch (caught) {
+      window.alert(caught instanceof Error ? caught.message : "We could not export your data.");
+    } finally { exporting = false; }
   }
 
   async function signOut() {
@@ -67,7 +79,7 @@
 <main>
   <a class="brand" href="/teacher/home"><span class="brand-mark">+</span><span>Fact Friends</span></a>
   <section class="teacher-dashboard" aria-labelledby="teacher-home-title">
-    <header class="dashboard-header"><div><p class="eyebrow">TEACHER DESK</p><h1 id="teacher-home-title">Welcome, {data.teacher.name.split(" ")[0]}.</h1><p>Manage your classes and help learners practice math facts.</p></div><button class="sign-out" type="button" on:click={signOut}>Sign out</button></header>
+    <header class="dashboard-header"><div><p class="eyebrow">TEACHER DESK</p><h1 id="teacher-home-title">Welcome, {data.teacher.name.split(" ")[0]}.</h1><p>Manage your classes and help learners practice math facts.</p></div><div class="header-actions"><button class="sign-out" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={14} /> {exporting ? "Exporting…" : "Export my data"}</button><button class="sign-out" type="button" on:click={signOut}>Sign out</button></div></header>
     <section class="class-list" aria-label="Your classes">
       <div class="class-list-heading"><div><p class="eyebrow">YOUR CLASSES</p><h2>{data.classes.length === 1 ? "1 class" : `${data.classes.length} classes`}</h2></div><a class="button-link" href="/teacher/classes/new"><Icon name="plus" size={16} /> New class</a></div>
       {#if data.classes.length}
