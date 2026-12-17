@@ -89,7 +89,7 @@
       <div class="keep-data-intro">
         <p class="eyebrow">BEFORE JANUARY 10TH</p>
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
-        <p>Fact Friends isn't going away and will work the same. From January 10th, your data lives on your computer instead of our servers, so save a copy to bring with you.</p>
+        <p>Fact Friends isn't going away, but it is changing. From January 10th, your classes and student progress live on your computer instead of our servers, so save a copy to bring with you.</p>
         <div class="keep-data-faq">
           <span class="why" class:open={whyOpen}>
             <button type="button" aria-describedby="why-answer" aria-expanded={whyOpen} on:focus={() => whyOpen = true} on:click={() => whyOpen = true} on:blur={() => whyOpen = false}><Icon name="circle-question-mark" size={15} /> Why are you doing this?</button>
@@ -112,7 +112,7 @@
         </li>
         <li>
           <span class="step-number">3</span>
-          <div><strong>Keep it until you switch.</strong> When the new version is ready, you'll open this file in it, and everything will be there as you left it.</div>
+          <div><strong>Keep it until you switch.</strong> When the new version is ready, you'll open this file in it, and your classes and student progress will be there.</div>
         </li>
       </ol>
     </section>
