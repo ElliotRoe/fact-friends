@@ -279,6 +279,19 @@ button span {
   transform: none;
   border-color: #7456e8;
 }
+.move-banner {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 11px 24px;
+  background: #26233a;
+  color: #fffdfa;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.move-banner strong {
+  color: #ffd66b;
+}
 .header-actions {
   display: flex;
   flex-wrap: wrap;
