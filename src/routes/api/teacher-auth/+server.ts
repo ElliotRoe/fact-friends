@@ -5,22 +5,12 @@ import { fillEmptyStarterLibrary } from "$lib/server/starterPaths";
 type Authentication = { token: string; record: { id: string } };
 
 export async function POST({ request, cookies }) {
-  const { action, name, email, password } = await request.json();
+  // Sign-in only. New accounts stopped ahead of January 10th, when accounts
+  // are deleted (see the 1760000015 migration).
+  const { email, password } = await request.json();
   const identity = String(email || "").trim().toLowerCase();
 
   try {
-    if (action === "sign-up") {
-      await pocketBaseRequest(
-        "/api/collections/teachers/records",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: String(name || "").trim(), email: identity, password, passwordConfirm: password, allowIncompleteAnswers: false, theme: "playful" }),
-          errorMessage: "That email address is already in use.",
-          preferErrorMessage: true,
-        },
-      );
-    }
     const result = await pocketBaseRequest<Authentication>(
       "/api/collections/teachers/auth-with-password",
       {
