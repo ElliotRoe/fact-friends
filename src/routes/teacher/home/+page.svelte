@@ -2,7 +2,7 @@
   export let data: { teacher: { name: string }; classes: { id: string; name: string; classCode: string; studentCount: number }[] };
   import { goto, invalidateAll } from "$app/navigation";
   import Icon from "$lib/Icon.svelte";
-  import HoverNote from "$lib/HoverNote.svelte";
+  import { onMount } from "svelte";
   import { downloadExport } from "$lib/teacherBackup";
   type ClassCard = { id: string; name: string; classCode: string; studentCount: number };
   let displayedClass: { name: string; classCode: string } | null = null;
@@ -35,6 +35,18 @@
     } catch (caught) {
       window.alert(caught instanceof Error ? caught.message : "We could not export your data.");
     } finally { exporting = false; }
+  }
+
+  // A teacher can fold the card down to one line once they've read it. This
+  // browser remembers that, and the Export button stays in the folded line.
+  const cardFoldedKey = "fact-friends.keep-data-folded";
+  let cardFolded = false;
+  onMount(() => {
+    try { cardFolded = localStorage.getItem(cardFoldedKey) === "yes"; } catch { /* stays open */ }
+  });
+  function foldCard(folded: boolean) {
+    cardFolded = folded;
+    try { localStorage.setItem(cardFoldedKey, folded ? "yes" : "no"); } catch { /* only for this visit */ }
   }
 
   async function signOut() {
@@ -83,41 +95,37 @@
   <a class="brand" href="/teacher/home"><span class="brand-mark">+</span><span>Fact Friends</span></a>
   <section class="teacher-dashboard" aria-labelledby="teacher-home-title">
     <header class="dashboard-header"><div><p class="eyebrow">TEACHER DESK</p><h1 id="teacher-home-title">Welcome, {data.teacher.name.split(" ")[0]}.</h1><p>Manage your classes and help learners practice math facts.</p></div><div class="header-actions"><button class="sign-out" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={14} /> {exporting ? "Exporting…" : "Export my data"}</button><button class="sign-out" type="button" on:click={signOut}>Sign out</button></div></header>
-    <section class="keep-data" aria-labelledby="keep-data-title">
+    <section class="keep-data" class:folded={cardFolded} aria-labelledby="keep-data-title">
       <div class="keep-data-intro">
         <p class="eyebrow">BEFORE JANUARY 10TH</p>
         <h2 id="keep-data-title">Make sure your data isn't deleted</h2>
-        <p>Fact Friends isn't going away, but it is changing. From January 10th, your classes and student progress live on your computer instead of our servers, so save a copy to bring with you.</p>
-        <div class="keep-data-faq">
-          <HoverNote id="why-answer" question="Why are you doing this?">We're doing this to keep our commitment to building only local-first apps, which store teacher and student data only on their own devices. Fact Friends was built at an earlier stage of teacher.dev, before we made that commitment, so it's moving over now.</HoverNote>
-          <HoverNote id="change-answer" question="What will change?">
-            <ul>
-              <li><strong>Students can only work while you have Fact Friends open</strong> on your computer, because their work goes straight to it.</li>
-              <li><strong>Homework isn't tracked.</strong> A single quiz goes out as a practice link that ends in a result PDF the student can show you.</li>
-              <li><strong>Your data is on one computer</strong>, so you'll want to save a backup now and then.</li>
-            </ul>
-          </HoverNote>
-          <p class="keep-data-help"><a href="/migration-faq">Read all the answers about the change</a></p>
-          <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
-        </div>
+        {#if !cardFolded}
+          <p>Fact Friends isn't going away, but it is changing. From January 10th, your classes and student progress live on your computer instead of our servers, so save a copy to bring with you.</p>
+          <p class="keep-data-help"><a href="/migration-faq">What's changing and why</a></p>
+        {/if}
       </div>
-      <ol class="keep-data-steps">
-        <li class:done={exportedFile}>
-          <span class="step-number">{#if exportedFile}<Icon name="check" size={16} />{:else}1{/if}</span>
-          <div><strong>Download your data.</strong>
-            <button class="keep-data-button" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={17} /> {exporting ? "Exporting…" : exportedFile ? "Download again" : "Export my data"}</button>
-            {#if exportedFile}<p class="keep-data-note">Saved <code>{exportedFile}</code>. It's usually in your Downloads folder.</p>{/if}
-          </div>
-        </li>
-        <li>
-          <span class="step-number">2</span>
-          <div><strong>Move the file somewhere safe.</strong> Open your Downloads folder and move the file somewhere you'll find it again, like your Documents folder. Don't rename or open it.</div>
-        </li>
-        <li>
-          <span class="step-number">3</span>
-          <div><strong>Keep it until you switch.</strong> When the new version is ready, you'll open this file in it, and your classes and student progress will be there.</div>
-        </li>
-      </ol>
+      {#if cardFolded}
+        <button class="keep-data-button" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={17} /> {exporting ? "Exporting…" : exportedFile ? "Download again" : "Export my data"}</button>
+      {:else}
+        <ol id="keep-data-steps" class="keep-data-steps">
+          <li class:done={exportedFile}>
+            <span class="step-number">{#if exportedFile}<Icon name="check" size={16} />{:else}1{/if}</span>
+            <div><strong>Download your data.</strong>
+              <button class="keep-data-button" type="button" disabled={exporting} on:click={exportData}><Icon name="download" size={17} /> {exporting ? "Exporting…" : exportedFile ? "Download again" : "Export my data"}</button>
+              {#if exportedFile}<p class="keep-data-note">Saved <code>{exportedFile}</code>. It's usually in your Downloads folder.</p>{/if}
+            </div>
+          </li>
+          <li>
+            <span class="step-number">2</span>
+            <div><strong>Move the file somewhere safe.</strong> Open your Downloads folder and move the file somewhere you'll find it again, like your Documents folder. Don't rename or open it.</div>
+          </li>
+          <li>
+            <span class="step-number">3</span>
+            <div><strong>Keep it until you switch.</strong> When the new version is ready, you'll open this file in it, and your classes and student progress will be there.</div>
+          </li>
+        </ol>
+      {/if}
+      <button class="keep-data-fold" type="button" aria-expanded={!cardFolded} aria-controls="keep-data-steps" on:click={() => foldCard(!cardFolded)}>{cardFolded ? "Show steps" : "Hide"} <Icon name="chevron-down" size={15} /></button>
     </section>
     <section class="class-list" aria-label="Your classes">
       <div class="class-list-heading"><div><p class="eyebrow">YOUR CLASSES</p><h2>{data.classes.length === 1 ? "1 class" : `${data.classes.length} classes`}</h2></div><a class="button-link" href="/teacher/classes/new"><Icon name="plus" size={16} /> New class</a></div>
