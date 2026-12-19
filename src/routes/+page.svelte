@@ -17,7 +17,7 @@
 
 <MoveBanner>
   Teachers, save a copy of your classes and students' progress before then.
-  <a href="/teacher">Sign in to export it</a>
+  <a href="/teacher">Sign in to export it</a> · <a href="/migration-faq">What's changing?</a>
 </MoveBanner>
 <main class="landing-page">
   <header class="landing-header">

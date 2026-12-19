@@ -97,6 +97,7 @@
               <li><strong>Your data is on one computer</strong>, so you'll want to save a backup now and then.</li>
             </ul>
           </HoverNote>
+          <p class="keep-data-help"><a href="/migration-faq">Read all the answers about the change</a></p>
           <p class="keep-data-help">Questions? Email <a href="mailto:support@teacher.dev?subject=Fact%20Friends%20data%20export">support@teacher.dev</a></p>
         </div>
       </div>

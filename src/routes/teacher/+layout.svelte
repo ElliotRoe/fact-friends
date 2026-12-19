@@ -28,6 +28,7 @@
   <MoveBanner>
     Save a copy of your classes and students' progress before then.
     {#if data.signedInTeacherId}<a href="/teacher/home" on:click={showSteps}>Export my data</a>{:else}Sign in below to export it.{/if}
+    · <a href="/migration-faq">What's changing?</a>
   </MoveBanner>
   <slot />
 </div>
