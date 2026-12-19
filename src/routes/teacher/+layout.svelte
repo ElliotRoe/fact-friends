@@ -26,7 +26,7 @@
 
 <div class="banner-page">
   <MoveBanner>
-    Save a copy of your classes and students' progress before then.
+    Your data will live on your computer, so save a copy before then.
     {#if data.signedInTeacherId}<a href="/teacher/home" on:click={showSteps}>Export my data</a>{:else}<a href="/teacher">Sign in to export it</a>{/if}
   </MoveBanner>
   <slot />
