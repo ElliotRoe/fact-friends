@@ -2,6 +2,7 @@
   import Icon from "$lib/Icon.svelte";
   import SiteFooter from "$lib/SiteFooter.svelte";
   import HomeHero from "$lib/HomeHero.svelte";
+  import MoveBanner from "$lib/MoveBanner.svelte";
   import { enhance } from "$app/forms";
 
   export let data: { prefill: string; error?: string };
@@ -14,6 +15,10 @@
 
 <svelte:head><title>Fact Friends · Math facts your class can grow with</title><meta name="description" content="Choose ready-made math-fact quizzes, invite students with a class code, and see how your class is doing." /></svelte:head>
 
+<MoveBanner>
+  Teachers, save a copy of your classes and students' progress before then.
+  <a href="/teacher">Sign in to export it</a>
+</MoveBanner>
 <main class="landing-page">
   <header class="landing-header">
     <a class="landing-brand" href="/" aria-label="Fact Friends home"><span class="brand-mark">+</span><span>Fact Friends</span></a>
