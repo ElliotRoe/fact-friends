@@ -26,7 +26,7 @@
 
 <div class="banner-page">
   <MoveBanner>
-    Your data will live on your computer, so save a copy before then.
+    Save a copy of your data before then to make sure none of it is deleted.
     {#if data.signedInTeacherId}<a href="/teacher/home" on:click={showSteps}>Export my data</a>{:else}<a href="/teacher">Sign in to export it</a>{/if}
   </MoveBanner>
   <slot />
